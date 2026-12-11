@@ -23,6 +23,8 @@ compatibility_date = "2025-01-01"
 binding = "PRODUCTS_KV"
 id = "$KV_ID"
 "@ | Set-Content (Join-Path $dist "wrangler.toml") -Encoding ascii
+  # wrangler.toml-u ictimai göstərmə
+  "/wrangler.toml / 301" | Set-Content (Join-Path $dist "_redirects") -Encoding ascii
 } else {
   Write-Host "Diqqət: KV_ID boşdur — məhsul paneli yaddaşsız işləməyəcək" -ForegroundColor Yellow
 }
