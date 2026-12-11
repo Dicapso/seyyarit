@@ -54,6 +54,8 @@
   const svcCount = SVC.reduce((n, c) => n + c.services.length, 0);
   const prodCount = (id) => PRODUCTS.filter((p) => p.cat === id).length;
   const GAL = typeof GALLERY !== "undefined" ? GALLERY : [];
+  // emoji → SVG ikon (icons.js)
+  [...SVC, ...PCAT, ...PRODUCTS].forEach((x) => (x.icon = ikon(x.icon)));
 
   let orderPrefill = null; // "Sifariş et" düyməsindən əlaqə formuna
   let highlight = null;    // axtarışdan gələndə kartı vurğula
@@ -151,7 +153,7 @@
       <section class="hero">
         <div class="hero-in">
           <div>
-            <span class="pill"><span class="pulse"></span>${L("pill").replace(/^\S+\s/, "")}</span>
+            <span class="pill"><span class="pulse"></span>${L("pill")}</span>
             <h1>${L("h1a")}<em>${L("h1em")}</em>${L("h1b")}</h1>
             <p class="lead">${L("lead")}</p>
             <div class="hero-btns"><a href="#/xidmetler" class="btn btn-navy">${L("services")}</a><a href="#/mehsullar" class="btn btn-ghost">${L("products")}</a></div>
@@ -175,7 +177,7 @@
                 <label>${L("qfPhone")}<input name="tel" id="qfTel" type="tel" required placeholder="${esc(L("qfPhonePh"))}"></label>
               </div>
               <label>${L("qfNote")}<input name="note" placeholder="${esc(L("qfNotePh"))}"></label>
-              <button class="btn" type="submit">${L("qfSend")}</button>
+              <button class="btn" type="submit">${ikon("send")} ${L("qfSend")}</button>
               <p class="qf-note">${L("qfFoot")}</p>
             </form>
           </div>
@@ -247,7 +249,7 @@
       html: crumbs([[L("services"), "#/xidmetler"], [T(cat.title)]]) +
         `<div class="cat-head"><span class="cat-head-ic">${cat.icon}</span><div>
           <span class="eyebrow">${L("services")} · ${cat.services.length}</span><h1 class="h2">${esc(T(cat.title))}</h1></div></div>` +
-        (note ? `<p class="cat-note">ℹ️ ${esc(T(note))}</p>` : "") +
+        (note ? `<p class="cat-note">${ikon("info")} ${esc(T(note))}</p>` : "") +
         `<div class="svc-grid">${cat.services.map((s) => svcCard(s, cat)).join("")}</div>` +
         `<section class="block"><div class="block-head"><h2 class="h3">${L("otherDirs")}</h2></div>
           <div class="chips">${others.map((c) => `<a href="#/xidmetler/${c.id}">${c.icon} ${esc(T(c.title))}</a>`).join("")}</div></section>` +
@@ -307,11 +309,11 @@
           <div class="pd-btns">
             <a class="btn btn-wa" target="_blank" rel="noopener" href="${askLink(p.name)}">${WA_ICON} ${L("askPrice")}</a>
             <button class="btn btn-ghost" data-order="${esc(p.name)}">${L("orderForm")}</button>
-            <button class="btn btn-ghost btn-icon" id="pdShare" aria-label="${L("share")}" title="${L("share")}">🔗</button>
+            <button class="btn btn-ghost btn-icon" id="pdShare" aria-label="${L("share")}" title="${L("share")}">${ikon("link")}</button>
           </div>
           <ul class="pd-perks">
-            <li>${L("perk1")}</li>
-            <li>${L("perk2")}</li>
+            <li>${ikon("truck")} ${L("perk1")}</li>
+            <li>${ikon("wrench")} ${L("perk2")}</li>
             ${svc ? `<li>${svc.icon} ${L("related")} <a href="#/xidmetler/${svc.id}">${esc(T(svc.title))}</a></li>` : ""}
           </ul>
         </div>
@@ -354,10 +356,10 @@
           <h1 class="h2">${L("contactTitle")}</h1>
           <p>${L("contactText")}</p>
           <ul class="contact-list">
-            ${PHONES.map((p) => `<li>📞 <a href="${p.tel}" data-direct>${esc(p.number)}</a>${p.whatsapp ? ` · <a href="${waLink(L("waHello"), WA.indexOf(p))}" data-direct target="_blank" rel="noopener">WhatsApp</a>` : ""}</li>`).join("")}
-            <li>📷 <a href="#" class="js-ig js-ig-text" target="_blank" rel="noopener">Instagram</a></li>
-            <li>✉️ <a href="#" class="js-mail"></a></li>
-            <li>🕘 ${L("hours")}</li>
+            ${PHONES.map((p) => `<li>${ikon("call")} <a href="${p.tel}" data-direct>${esc(p.number)}</a>${p.whatsapp ? ` · <a href="${waLink(L("waHello"), WA.indexOf(p))}" data-direct target="_blank" rel="noopener">WhatsApp</a>` : ""}</li>`).join("")}
+            <li>${ikon("insta")} <a href="#" class="js-ig js-ig-text" target="_blank" rel="noopener">Instagram</a></li>
+            <li>${ikon("mail")} <a href="#" class="js-mail"></a></li>
+            <li>${ikon("clock")} ${L("hours")}</li>
           </ul>
         </div>
         <form class="form" id="orderForm">
@@ -404,7 +406,7 @@
   /* ---------- Sidebar ---------- */
   function buildSide() {
     $("#sideNav").innerHTML = `
-      <a class="side-link" href="#/" data-r="/"><span>🏠</span>${L("home")}</a>
+      <a class="side-link" href="#/" data-r="/"><span>${ikon("house")}</span>${L("home")}</a>
       <div class="side-group">
         <a class="side-title" href="#/xidmetler" data-r="/xidmetler">${L("services")} <em>${svcCount}</em></a>
         ${SVC.map((c) => `<a class="side-link" href="#/xidmetler/${c.id}" data-r="/xidmetler/${c.id}"><span>${c.icon}</span>${esc(T(c.title))}<em>${c.services.length}</em></a>`).join("")}
@@ -414,8 +416,8 @@
         ${PCAT.map((c) => `<a class="side-link" href="#/mehsullar/${c.slug}" data-r="/mehsullar/${c.slug}"><span>${c.icon}</span>${esc(T(c.id))}<em>${prodCount(c.id)}</em></a>`).join("")}
       </div>
       <div class="side-group">
-        ${GAL.length ? `<a class="side-link" href="#/qalereya" data-r="/qalereya"><span>🖼️</span>${L("gallery")}</a>` : ""}
-        <a class="side-link" href="#/elaqe" data-r="/elaqe"><span>📞</span>${L("contactSide")}</a>
+        ${GAL.length ? `<a class="side-link" href="#/qalereya" data-r="/qalereya"><span>${ikon("image")}</span>${L("gallery")}</a>` : ""}
+        <a class="side-link" href="#/elaqe" data-r="/elaqe"><span>${ikon("call")}</span>${L("contactSide")}</a>
       </div>
       <div class="side-card">
         <b>${L("priceReq")}</b><small>${L("priceReqD")}</small>
@@ -691,13 +693,14 @@
     setTimeout(() => $("#qfTel")?.focus({ preventScroll: true }), 450);
   }
   $("#waIc").innerHTML = WA_ICON;
-  $("#navPhone").textContent = "📞 " + PHONES[0].number;
+  $("#navPhone").innerHTML = ikon("call") + " " + esc(PHONES[0].number);
+  $("#callIc").innerHTML = ikon("call");
   function buildFoot() {
     $("#footContacts").innerHTML =
-      PHONES.map((p) => `<li>📞 <a href="${p.tel}" data-direct>${esc(p.number)}</a></li>`).join("") +
-      (WA.length ? `<li>💬 <a href="${waLink(L("waHello"))}" target="_blank" rel="noopener">WhatsApp</a></li>` : "") +
-      (CONTACT.instagram ? `<li>📷 <a href="https://instagram.com/${esc(CONTACT.instagram)}" target="_blank" rel="noopener">@${esc(CONTACT.instagram)}</a></li>` : "") +
-      (CONTACT.email ? `<li>✉️ <a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a></li>` : "");
+      PHONES.map((p) => `<li>${ikon("call")} <a href="${p.tel}" data-direct>${esc(p.number)}</a></li>`).join("") +
+      (WA.length ? `<li>${ikon("chat")} <a href="${waLink(L("waHello"))}" target="_blank" rel="noopener">WhatsApp</a></li>` : "") +
+      (CONTACT.instagram ? `<li>${ikon("insta")} <a href="https://instagram.com/${esc(CONTACT.instagram)}" target="_blank" rel="noopener">@${esc(CONTACT.instagram)}</a></li>` : "") +
+      (CONTACT.email ? `<li>${ikon("mail")} <a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a></li>` : "");
   }
 
   /* ---------- Hamısını çək (ilk açılış və dil dəyişəndə) ---------- */

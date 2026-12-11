@@ -453,3 +453,22 @@ button, input, select, textarea { font-family: inherit; }
   .gal-grid { grid-template-columns: 1fr; }
 
 }
+
+/* ===== SVG ICONS ===== */
+.ico { width: 1em; height: 1em; flex: none; vertical-align: -.14em; }
+.svc-ic, .svc-tile-ic, .cat-head-ic, .q-ic, .prod-ic, .pd-ic { color: var(--blue); }
+.svc:hover .svc-ic, .svc-tile:hover .svc-tile-ic { background: var(--brand-soft); color: var(--brand-h); }
+.svc-ic, .svc-tile-ic { transition: .2s; }
+.cat-head-ic { font-size: 30px; }
+.side-link span { display: grid; place-items: center; font-size: 18px; color: var(--muted); }
+.side-link:hover span, .side-link.on span { color: var(--brand-h); }
+.qtab i { display: grid; place-items: center; font-size: 21px; margin-bottom: 4px; }
+.btn .ico { width: 18px; height: 18px; }
+.btn-icon .ico { width: 19px; height: 19px; }
+.phone-link .ico { width: 16px; height: 16px; }
+.cat-note, .pd-perks li { display: flex; align-items: center; gap: 8px; }
+.cat-note .ico, .pd-perks .ico { color: var(--brand); font-size: 17px; }
+.contact-list li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.contact-list .ico { font-size: 18px; color: var(--brand); }
+.foot li { display: flex; align-items: center; gap: 9px; }
+.foot li .ico { font-size: 16px; color: #fb923c; }

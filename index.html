@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="assets/logo.svg?v=2" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -17,7 +17,7 @@
   <div class="nav-in">
     <button class="burger" id="burger" aria-label="Menyu" data-i18n-aria="menu" aria-controls="side" aria-expanded="false"><span></span><span></span><span></span></button>
     <a href="#/" class="logo" aria-label="Səyyar IT Xidmətləri — ana səhifə">
-      <img src="assets/logo.svg" alt="" class="logo-mark" width="40" height="40">
+      <img src="assets/logo.svg?v=2" alt="" class="logo-mark" width="40" height="40">
       <span class="logo-text"><span>Səyyar <b>IT</b></span><small>Xidmətləri</small></span>
     </a>
     <div class="search" id="search" role="search">
@@ -27,7 +27,7 @@
       <div class="q-results" id="qResults" role="listbox" hidden></div>
     </div>
     <div class="lang-sw" id="langSw" role="group" aria-label="Dil" data-i18n-aria="lang"></div>
-    <a href="#" class="phone-link js-phone-btn" id="navPhone">📞</a>
+    <a href="#" class="phone-link js-phone-btn" id="navPhone"></a>
     <a href="#/" class="btn btn-sm nav-cta" data-quick data-i18n="cta">Sifariş et</a>
   </div>
 </header>
@@ -82,12 +82,13 @@
 
 <div class="float" id="float">
   <a class="float-btn float-wa js-wa" href="#" target="_blank" rel="noopener"><span id="waIc"></span>WhatsApp</a>
-  <a class="float-btn float-call js-phone-btn" href="#">📞 <span data-i18n="call">Zəng et</span></a>
+  <a class="float-btn float-call js-phone-btn" href="#"><span id="callIc"></span><span data-i18n="call">Zəng et</span></a>
 </div>
 
 <script src="data.js"></script>
 <script src="i18n-data.js"></script>
 <script src="i18n-ui.js"></script>
+<script src="icons.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
