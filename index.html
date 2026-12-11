@@ -7,7 +7,7 @@
 <meta name="description" content="Windows 10/11 yazılması və lisenziyalanması, Adobe, Corel, Autodesk, MS Office proqramları, təhlükəsizlik kameraları, turniket, şlaqbaum, şəbəkə və zəif axın sistemləri. Yerində səyyar xidmət.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -27,7 +27,8 @@
       <div class="q-results" id="qResults" role="listbox" hidden></div>
     </div>
     <div class="lang-sw" id="langSw" role="group" aria-label="Dil" data-i18n-aria="lang"></div>
-    <a href="#/elaqe" class="btn btn-sm nav-cta" data-i18n="cta">Sifariş et</a>
+    <a href="#" class="phone-link js-phone-btn" id="navPhone">📞</a>
+    <a href="#/" class="btn btn-sm nav-cta" data-quick data-i18n="cta">Sifariş et</a>
   </div>
 </header>
 
@@ -41,9 +42,22 @@
     <main id="view" tabindex="-1"></main>
 
     <footer class="foot">
-      <div class="foot-in">
-        <span>© <span id="yr"></span> Səyyar IT Xidmətləri</span>
-        <span data-i18n="foot2">Bütün proqramlar orijinal lisenziya ilə</span>
+      <div class="foot-grid">
+        <div>
+          <h4>Səyyar IT Xidmətləri</h4>
+          <p data-i18n="footAbout"></p>
+        </div>
+        <div>
+          <h4 data-i18n="footHours"></h4>
+          <ul><li data-i18n="hours"></li><li data-i18n="footArea"></li></ul>
+        </div>
+        <div>
+          <h4 data-i18n="footContact"></h4>
+          <ul id="footContacts"></ul>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© <span id="yr"></span> Səyyar IT Xidmətləri · <span data-i18n="foot2">Bütün proqramlar orijinal lisenziya ilə</span></span>
         <span class="credit">Editor: Tural Zamanlı ·&nbsp;<img src="assets/korbelyn-mark.png" alt="" width="18" height="18">KORBELYN SYSTEMS</span>
       </div>
     </footer>
@@ -66,15 +80,9 @@
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<div class="fab" id="fab">
-  <div class="fab-menu" id="fabMenu">
-    <div class="fab-head"><b data-i18n="fabHead">Bizimlə əlaqə</b><small data-i18n="hours">Hər gün 09:00 – 21:00</small></div>
-    <div class="fab-list" id="fabList"></div>
-  </div>
-  <button class="fab-btn" id="fabBtn" aria-label="Əlaqə" data-i18n-aria="contactAria" aria-expanded="false" aria-controls="fabMenu">
-    <svg class="ic-open" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2zm3 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
-    <svg class="ic-close" viewBox="0 0 24 24"><path fill="currentColor" d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7l1.4-1.4 6.3 6.3 6.3-6.3z"/></svg>
-  </button>
+<div class="float" id="float">
+  <a class="float-btn float-wa js-wa" href="#" target="_blank" rel="noopener"><span id="waIc"></span>WhatsApp</a>
+  <a class="float-btn float-call js-phone-btn" href="#">📞 <span data-i18n="call">Zəng et</span></a>
 </div>
 
 <script src="data.js"></script>

@@ -57,6 +57,8 @@
 
   let orderPrefill = null; // "Sifariş et" düyməsindən əlaqə formuna
   let highlight = null;    // axtarışdan gələndə kartı vurğula
+  let quickPrefill = null; // ana səhifədəki sürətli forma üçün
+  let goQuick = false;     // route-dan sonra sürətli formaya sürüş
 
   /* ---------- Contacts ---------- */
   function wireContacts(root = document) {
@@ -100,12 +102,12 @@
       <figcaption><b>${esc(T(g.title))}</b>${g.desc ? `<small>${esc(T(g.desc))}</small>` : ""}</figcaption>
     </figure>`).join("")}</div>`;
 
-  const svcCard = (s, cat) => `
+  const svcCard = (s, cat, btn) => `
     <article class="svc" data-name="${esc(s.name)}">
       <div class="svc-top"><div class="svc-ic">${cat.icon}</div>${priceTag(s.price, s.name)}</div>
       <h3>${esc(T(s.name))}</h3>
       ${s.desc ? `<p>${esc(T(s.desc))}</p>` : ""}
-      <button class="link" data-order="${esc(s.name)}">${L("orderLink")}</button>
+      <button class="link" data-order="${esc(s.name)}">${btn || L("orderLink")}</button>
     </article>`;
 
   const prodImg = (p) => p.img || pcatById[p.cat]?.img || "";
@@ -135,55 +137,100 @@
     </section>`;
 
   /* ---------- Views ---------- */
+  const QTABS = ["proqram", "komputer", "tehlukesizlik", "giris", "sebeke", "temir"].filter((id) => SVC.some((c) => c.id === id));
+  const svcOptions = () => SVC.map((c) =>
+    `<optgroup label="${esc(T(c.title))}">${c.services.map((s) => `<option value="${esc(s.name)}" data-cat="${c.id}">${esc(T(s.name))}</option>`).join("")}</optgroup>`).join("");
+
   function viewHome() {
-    const all = SVC.flatMap((c) => c.services.map((s) => ({ ...s, icon: c.icon, cat: c.id })));
-    const pop = POPULAR.map((n) => all.find((s) => s.name === n)).filter(Boolean);
+    const all = SVC.flatMap((c) => c.services.map((s) => ({ s, c })));
+    const pop = POPULAR.map((n) => all.find((x) => x.s.name === n)).filter(Boolean).slice(0, 6);
+    const faq = [1, 2, 3, 4, 5].map((i) => `<details${i === 1 ? " open" : ""}><summary>${L(`faq${i}q`)}</summary><p>${L(`faq${i}a`)}</p></details>`).join("");
     return {
       title: `${L("site")} — ${L("siteTag")}`,
       html: `
       <section class="hero">
         <div class="hero-in">
           <div>
-            <span class="pill">${L("pill")}</span>
+            <span class="pill"><span class="pulse"></span>${L("pill").replace(/^\S+\s/, "")}</span>
             <h1>${L("h1a")}<em>${L("h1em")}</em>${L("h1b")}</h1>
             <p class="lead">${L("lead")}</p>
-            <div class="hero-btns"><a href="#/xidmetler" class="btn">${L("services")}</a><a href="#/mehsullar" class="btn btn-ghost">${L("products")}</a></div>
-            <ul class="stats">
-              <li><b>${SVC.length}</b><span>${L("stat1")}</span></li>
-              <li><b>${svcCount}+</b><span>${L("stat2")}</span></li>
-              <li><b>24/7</b><span>${L("stat3")}</span></li>
+            <div class="hero-btns"><a href="#/xidmetler" class="btn btn-navy">${L("services")}</a><a href="#/mehsullar" class="btn btn-ghost">${L("products")}</a></div>
+            <ul class="trust">
+              <li><b>${SVC.length}</b><span>${L("trust1")}</span></li>
+              <li><b>${svcCount}+</b><span>${L("trust2")}</span></li>
+              <li><b>09–21</b><span>${L("trust3")}</span></li>
             </ul>
           </div>
-          <div class="hero-card">
-            <div class="hc-head"><b>${L("popular")}</b><a href="#/xidmetler">${L("allArrow")}</a></div>
-            <div class="popular">${pop.map((s) => `
-              <a class="hc-row" href="#/xidmetler/${s.cat}" data-hl="${esc(s.name)}">
-                <span class="hc-ic">${s.icon}</span><span class="hc-name">${esc(T(s.name))}</span><span class="hc-go">→</span>
-              </a>`).join("")}</div>
+          <div class="dispatch" id="quick">
+            <h2>${L("qfTitle")}</h2>
+            <p class="dispatch-sub">${L("qfSub")}</p>
+            <div class="qtabs" role="group">${QTABS.map((id) => {
+              const c = SVC.find((x) => x.id === id);
+              return `<button type="button" class="qtab" data-cat="${id}"><i>${c.icon}</i>${L("tab_" + id)}</button>`;
+            }).join("")}</div>
+            <form class="qf" id="quickForm">
+              <label>${L("qfSvc")}<select name="svc" id="qfSvc">${svcOptions()}</select></label>
+              <div class="qf-row">
+                <label>${L("qfArea")}<input name="area" placeholder="${esc(L("qfAreaPh"))}"></label>
+                <label>${L("qfPhone")}<input name="tel" id="qfTel" type="tel" required placeholder="${esc(L("qfPhonePh"))}"></label>
+              </div>
+              <label>${L("qfNote")}<input name="note" placeholder="${esc(L("qfNotePh"))}"></label>
+              <button class="btn" type="submit">${L("qfSend")}</button>
+              <p class="qf-note">${L("qfFoot")}</p>
+            </form>
           </div>
         </div>
       </section>
 
       <section class="block">
-        <div class="block-head"><h2 class="h3">${L("svcDirs")}</h2><a href="#/xidmetler">${L("allArrow")}</a></div>
+        <div class="section-head"><h2>${L("popTitle")}</h2><p>${L("popSub")}</p></div>
+        <div class="svc-grid">${pop.map((x) => svcCard(x.s, x.c, L("pickSvc"))).join("")}</div>
+      </section>
+
+      <section class="block">
+        <div class="section-head"><h2>${L("svcDirs")}</h2><p>${L("dirsSub", SVC.length, svcCount)}</p></div>
         ${svcTiles()}
       </section>
 
       <section class="block">
-        <div class="block-head"><h2 class="h3">${L("prodCats")}</h2><a href="#/mehsullar">${L("allProds")}</a></div>
+        <div class="section-head"><h2>${L("prodCats")}</h2><p>${L("prodSub2")}</p><a class="more" href="#/mehsullar">${L("allProds")}</a></div>
         ${catCards()}
       </section>
 
       ${GAL.length ? `<section class="block">
-        <div class="block-head"><h2 class="h3">${L("gallery")}</h2><a href="#/qalereya">${L("seeAll")}</a></div>
+        <div class="section-head"><h2>${L("gallery")}</h2><p>${L("galText")}</p><a class="more" href="#/qalereya">${L("seeAll")}</a></div>
         ${galleryGrid(GAL.slice(0, 4))}
       </section>` : ""}
 
-      <section class="block">
-        <div class="block-head"><h2 class="h3">${L("how")}</h2></div>
+      <section class="band">
+        <div class="section-head"><h2>${L("how")}</h2><p>${L("howSub")}</p></div>
         ${steps()}
       </section>
-      ${ctaBand()}`
+
+      <section class="band">
+        <div class="section-head"><h2>${L("faqTitle")}</h2><p>${L("faqSub")}</p></div>
+        <div class="faq">${faq}</div>
+      </section>
+      ${ctaBand()}`,
+      after() {
+        const sel = $("#qfSvc");
+        const syncTabs = () => {
+          const cat = sel.selectedOptions[0]?.dataset.cat;
+          $$(".qtab").forEach((b) => b.setAttribute("aria-pressed", b.dataset.cat === cat));
+        };
+        $$(".qtab").forEach((b) => b.addEventListener("click", () => {
+          const c = SVC.find((x) => x.id === b.dataset.cat);
+          sel.value = c.services[0].name; syncTabs();
+        }));
+        sel.addEventListener("change", syncTabs);
+        if (quickPrefill) { sel.value = quickPrefill; quickPrefill = null; }
+        syncTabs();
+        $("#quickForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const f = new FormData(e.target);
+          openPick("wa", L("qfMsg", sel.selectedOptions[0]?.text || f.get("svc"), f.get("area") || "-", f.get("tel"), f.get("note") || "-"));
+        });
+      }
     };
   }
 
@@ -441,7 +488,8 @@
 
     const target = highlight && $$("[data-name]", view).find((el) => el.dataset.name === highlight);
     highlight = null;
-    if (target) {
+    if (goQuick && $("#quick")) { goQuick = false; scrollQuick(); }
+    else if (target) {
       target.scrollIntoView({ block: "center" });
       target.classList.add("flash");
     } else {
@@ -454,7 +502,19 @@
   // Kliklər: "Sifariş et" → əlaqə formu; populyar/axtarış nəticəsi → kartı vurğula; qalereya → lightbox
   document.addEventListener("click", (e) => {
     const o = e.target.closest("[data-order]");
-    if (o) { orderPrefill = o.dataset.order; location.hash = "#/elaqe"; return; }
+    if (o) {
+      const sel = $("#qfSvc");
+      if (sel && [...sel.options].some((op) => op.value === o.dataset.order)) {
+        sel.value = o.dataset.order; sel.dispatchEvent(new Event("change")); scrollQuick();
+      } else { orderPrefill = o.dataset.order; location.hash = "#/elaqe"; }
+      return;
+    }
+    const qk = e.target.closest("[data-quick]");
+    if (qk) {
+      e.preventDefault();
+      if ($("#quickForm")) scrollQuick(); else { goQuick = true; location.hash = "#/"; }
+      return;
+    }
     const h = e.target.closest("[data-hl]");
     if (h) highlight = h.dataset.hl;
     const g = e.target.closest("[data-gi]");
@@ -623,33 +683,30 @@
     clearTimeout(toastT); toastT = setTimeout(() => (el.hidden = true), 2200);
   }
 
-  /* ---------- Floating contact bubble ---------- */
-  function buildFab() {
-    $("#fabList").innerHTML =
-      WA.map((p, i) => `<a class="fab-item" data-direct target="_blank" rel="noopener" href="${waLink(L("waHello"), i)}">
-        <i class="fi wa">${WA_ICON}</i><span><b>WhatsApp</b><small>${esc(p.number)}</small></span></a>`).join("") +
-      (CONTACT.instagram ? `<a class="fab-item" data-direct target="_blank" rel="noopener" href="https://instagram.com/${esc(CONTACT.instagram)}">
-        <i class="fi ig">${IG_ICON}</i><span><b>Instagram</b><small>@${esc(CONTACT.instagram)}</small></span></a>` : "") +
-      (CONTACT.telegram ? `<a class="fab-item" data-direct target="_blank" rel="noopener" href="https://t.me/${esc(CONTACT.telegram)}">
-        <i class="fi tg">${TG_ICON}</i><span><b>Telegram</b><small>${L("tgSub")}</small></span></a>` : "") +
-      PHONES.map((p) => `<a class="fab-item" data-direct href="${p.tel}">
-        <i class="fi ph">${PHONE_ICON}</i><span><b>${L("call")}</b><small>${esc(p.number)}</small></span></a>`).join("");
+  /* ---------- Sürətli forma / üzən düymələr / footer ---------- */
+  function scrollQuick() {
+    const q = $("#quick");
+    q.scrollIntoView({ behavior: "smooth", block: "center" });
+    q.classList.toggle("flash", false); void q.offsetWidth; q.classList.add("flash");
+    setTimeout(() => $("#qfTel")?.focus({ preventScroll: true }), 450);
   }
-  const fab = $("#fab");
-  $("#fabBtn").addEventListener("click", () => {
-    const open = fab.classList.toggle("open");
-    $("#fabBtn").setAttribute("aria-expanded", open);
-  });
-  document.addEventListener("click", (e) => { if (!fab.contains(e.target)) { fab.classList.remove("open"); $("#fabBtn").setAttribute("aria-expanded", false); } });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") fab.classList.remove("open"); });
-  setTimeout(() => { if (!fab.classList.contains("open")) fab.classList.add("hint"); }, 6000);
+  $("#waIc").innerHTML = WA_ICON;
+  $("#navPhone").textContent = "📞 " + PHONES[0].number;
+  function buildFoot() {
+    $("#footContacts").innerHTML =
+      PHONES.map((p) => `<li>📞 <a href="${p.tel}" data-direct>${esc(p.number)}</a></li>`).join("") +
+      (WA.length ? `<li>💬 <a href="${waLink(L("waHello"))}" target="_blank" rel="noopener">WhatsApp</a></li>` : "") +
+      (CONTACT.instagram ? `<li>📷 <a href="https://instagram.com/${esc(CONTACT.instagram)}" target="_blank" rel="noopener">@${esc(CONTACT.instagram)}</a></li>` : "") +
+      (CONTACT.email ? `<li>✉️ <a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a></li>` : "");
+  }
 
   /* ---------- Hamısını çək (ilk açılış və dil dəyişəndə) ---------- */
   function renderAll(keepScroll) {
     applyStatic();
     buildIndex();
     buildSide();
-    buildFab();
+    buildFoot();
+    wireContacts($(".nav")); wireContacts($("#float"));
     route(keepScroll);
   }
   renderAll();
