@@ -2,15 +2,31 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const waLink = (msg) => `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(msg)}`;
+  // Nömrələr: "070 544 31 11" → +994705443111
+  const PHONES = CONTACT.phones.map((p) => {
+    const intl = "994" + p.number.replace(/\D/g, "").replace(/^0/, "");
+    return { ...p, intl, tel: "tel:+" + intl };
+  });
+  const WA = PHONES.filter((p) => p.whatsapp);
+  const waLink = (msg, i = 0) => `https://wa.me/${(WA[i] || PHONES[0]).intl}?text=${encodeURIComponent(msg)}`;
   const askLink = (name) => waLink(`Salam! "${name}" qiyməti ilə maraqlanıram.`);
-  const tel = () => "tel:" + CONTACT.phone.replace(/\s/g, "");
+  const tel = () => PHONES[0].tel;
   const SITE = "Səyyar IT Xidmətləri";
+  const svgI = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
+  const WA_ICON = svgI("M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z");
+  const IG_ICON = svgI("M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 3.8c2.7 0 3 0 4 .1 2.7.1 4 1.4 4.1 4.1v8c-.1 2.7-1.4 4-4.1 4.1h-8c-2.7-.1-4-1.4-4.1-4.1V8c.1-2.7 1.4-4 4.1-4.1h4zM12 2H8C4.4 2.2 2.2 4.4 2 8v8c.2 3.6 2.4 5.8 6 6h8c3.6-.2 5.8-2.4 6-6V8c-.2-3.6-2.4-5.8-6-6h-4z");
+  const TG_ICON = svgI("M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.8.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 9-8.1c.4-.3-.1-.5-.6-.2L6.4 13 1.6 11.5c-1-.3-1-1 .2-1.5l18.7-7.2c.9-.3 1.6.2 1.4 1.5z");
+  const PHONE_ICON = svgI("M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z");
 
   // Azərbaycan hərflərini sadələşdir: "sebeke" yazanda "Şəbəkə" tapılsın
   const norm = (t) => String(t).toLowerCase()
     .replace(/[əä]/g, "e").replace(/ı/g, "i").replace(/i̇/g, "i").replace(/ö/g, "o").replace(/ü/g, "u")
     .replace(/ş/g, "s").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/[‑–—]/g, "-");
+
+  const slugify = (t) => norm(t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const seen = {};
+  PRODUCTS.forEach((p) => { let b = slugify(p.name) || "mehsul", k = b, i = 2; while (seen[k]) k = `${b}-${i++}`; seen[k] = 1; p.slug = k; });
+  const prodBySlug = Object.fromEntries(PRODUCTS.map((p) => [p.slug, p]));
 
   const SVC = SERVICE_CATEGORIES;
   const PCAT = PRODUCT_CATEGORIES;
@@ -26,9 +42,7 @@
   /* ---------- Contacts ---------- */
   function wireContacts(root = document) {
     $$(".js-wa", root).forEach((a) => (a.href = waLink("Salam, Səyyar IT xidmətləri ilə bağlı sualım var.")));
-    $$(".js-phone", root).forEach((a) => { a.textContent = CONTACT.phone; a.href = tel(); });
-    $$(".js-phone-fab, .js-phone-btn", root).forEach((a) => (a.href = tel()));
-    $$(".js-phone-num", root).forEach((el) => (el.textContent = CONTACT.phone));
+    $$(".js-phone-btn", root).forEach((a) => (a.href = tel()));
     $$(".js-ig", root).forEach((a) => {
       if (!CONTACT.instagram) return a.closest("li, .fab-item")?.remove();
       a.href = "https://instagram.com/" + CONTACT.instagram;
@@ -80,15 +94,16 @@
       <button class="link" data-order="${esc(s.name)}">Sifariş et →</button>
     </article>`;
 
+  const prodImg = (p) => p.img || pcatById[p.cat]?.img || "";
   const prodCard = (p) => `
     <article class="prod" data-name="${esc(p.name)}">
-      <div class="prod-img">
-        <img src="${esc(p.img || pcatById[p.cat]?.img || "")}" alt="${esc(p.name)}" loading="lazy">
+      <a class="prod-img" href="#/mehsul/${p.slug}" tabindex="-1" aria-hidden="true">
+        <img src="${esc(prodImg(p))}" alt="" loading="lazy">
         ${p.img ? "" : `<span class="prod-ic">${p.icon}</span>`}
-      </div>
+      </a>
       <div class="prod-info">
         <a class="tag" href="#/mehsullar/${pcatById[p.cat]?.slug || ""}">${esc(p.cat)}</a>
-        <h3>${esc(p.name)}</h3>
+        <h3><a href="#/mehsul/${p.slug}">${esc(p.name)}</a></h3>
         <p>${esc(p.note)}</p>
       </div>
       <div class="prod-foot${SHOW_PRICES ? "" : " ask"}">
@@ -207,6 +222,58 @@
     };
   }
 
+  function viewProduct(slug) {
+    const p = prodBySlug[slug];
+    if (!p) return viewProducts();
+    const cat = pcatById[p.cat] || {};
+    const svc = SVC.find((c) => c.id === cat.svc);
+    const same = PRODUCTS.filter((x) => x.cat === p.cat && x !== p).slice(0, 4);
+    const feats = p.features || [];
+    return {
+      title: `${p.name} — ${SITE}`,
+      side: `/mehsullar/${cat.slug}`,
+      html: crumbs([["Məhsullar", "#/mehsullar"], [p.cat, `#/mehsullar/${cat.slug}`], [p.name]]) + `
+      <article class="pd">
+        <div class="pd-media">
+          <img src="${esc(prodImg(p))}" alt="${esc(p.name)}">
+          ${p.img ? "" : `<span class="pd-ic">${p.icon}</span>`}
+        </div>
+        <div class="pd-info">
+          <a class="tag" href="#/mehsullar/${cat.slug}">${esc(p.cat)}</a>
+          <h1 class="h2">${esc(p.name)}</h1>
+          <p class="pd-note">${esc(p.note)}</p>
+          ${p.desc ? `<p class="pd-desc">${esc(p.desc)}</p>` : ""}
+          ${feats.length ? `<ul class="pd-feats">${feats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+          <div class="pd-price">
+            ${SHOW_PRICES && p.price ? `<b>${p.price} ₼</b>` : `<b>Qiymət sorğu ilə</b><small>Model, say və quraşdırmaya görə dəyişir — yazın, dəqiq qiyməti deyək.</small>`}
+          </div>
+          <div class="pd-btns">
+            <a class="btn btn-wa" target="_blank" rel="noopener" href="${askLink(p.name)}">${WA_ICON} Qiyməti öyrən</a>
+            <button class="btn btn-ghost" data-order="${esc(p.name)}">Sifariş formu</button>
+            <button class="btn btn-ghost btn-icon" id="pdShare" aria-label="Linki paylaş" title="Linki paylaş">🔗</button>
+          </div>
+          <ul class="pd-perks">
+            <li>🚗 Ünvana çatdırılma və quraşdırma</li>
+            <li>🛠️ Quraşdırmadan sonra texniki dəstək</li>
+            ${svc ? `<li>${svc.icon} Əlaqəli xidmətlər: <a href="#/xidmetler/${svc.id}">${esc(svc.title)}</a></li>` : ""}
+          </ul>
+        </div>
+      </article>
+      ${same.length ? `<section class="block"><div class="block-head"><h2 class="h3">Bu kateqoriyadan digər məhsullar</h2><a href="#/mehsullar/${cat.slug}">Hamısı →</a></div>
+        <div class="prod-grid">${same.map(prodCard).join("")}</div></section>` : ""}
+      ${ctaBand()}`,
+      after() {
+        $("#pdShare").addEventListener("click", async () => {
+          const url = location.href;
+          try {
+            if (navigator.share) await navigator.share({ title: p.name, url });
+            else { await navigator.clipboard.writeText(url); toast("Link kopyalandı"); }
+          } catch (_) {}
+        });
+      }
+    };
+  }
+
   let galList = GAL;
   function viewGallery(cat) {
     const cats = [...new Set(GAL.map((g) => g.cat))].map((id) => SVC.find((c) => c.id === id)).filter(Boolean);
@@ -230,8 +297,7 @@
           <h1 class="h2">Sifariş və ya sual?</h1>
           <p>Formu doldurun — mesaj birbaşa WhatsApp-a hazır gələcək.</p>
           <ul class="contact-list">
-            <li>📞 <a href="#" class="js-phone"></a></li>
-            <li>💬 <a href="#" class="js-wa" target="_blank" rel="noopener">WhatsApp</a></li>
+            ${PHONES.map((p) => `<li>📞 <a href="${p.tel}" data-direct>${esc(p.number)}</a>${p.whatsapp ? ` · <a href="${waLink("Salam, Səyyar IT xidmətləri ilə bağlı sualım var.", WA.indexOf(p))}" data-direct target="_blank" rel="noopener">WhatsApp</a>` : ""}</li>`).join("")}
             <li>📷 <a href="#" class="js-ig js-ig-text" target="_blank" rel="noopener">Instagram</a></li>
             <li>✉️ <a href="#" class="js-mail"></a></li>
             <li>🕘 Hər gün 09:00 – 21:00</li>
@@ -259,7 +325,7 @@
           e.preventDefault();
           const f = new FormData(e.target);
           const msg = `Salam! Sifariş:\nAd: ${f.get("ad")}\nTelefon: ${f.get("tel")}\nXidmət: ${f.get("xidmet")}\nÜnvan: ${f.get("unvan") || "-"}\nQeyd: ${f.get("qeyd") || "-"}`;
-          window.open(waLink(msg), "_blank", "noopener");
+          openPick("wa", msg);
         });
       }
     };
@@ -328,6 +394,7 @@
       case undefined: v = viewHome(); break;
       case "xidmetler": v = viewServices(parts[1]); break;
       case "mehsullar": v = viewProducts(parts[1]); break;
+      case "mehsul": v = viewProduct(parts[1]); break;
       case "qalereya": v = GAL.length ? viewGallery(parts[1]) : viewHome(); break;
       case "elaqe": v = viewContact(); break;
       case "axtar": v = viewSearch(parts.slice(1).join("/")); break;
@@ -338,7 +405,7 @@
     document.title = v.title;
     wireContacts(view);
     v.after && v.after();
-    markSide("/" + parts.slice(0, 2).join("/"));
+    markSide(v.side || "/" + parts.slice(0, 2).join("/"));
     setSide(false);
     closeResults();
     if (parts[0] !== "axtar") qInput.value = "";
@@ -387,7 +454,7 @@
     ...SVC.map((c) => ({ type: "cat", title: c.title, icon: c.icon, sub: "Xidmət kateqoriyası", href: `#/xidmetler/${c.id}`, text: c.title })),
     ...PCAT.map((c) => ({ type: "cat", title: c.id, icon: c.icon, sub: "Məhsul kateqoriyası", href: `#/mehsullar/${c.slug}`, text: c.id + " " + c.desc })),
     ...SVC.flatMap((c) => c.services.map((s) => ({ type: "svc", title: s.name, icon: c.icon, sub: c.title, href: `#/xidmetler/${c.id}`, item: s, cat: c, text: `${s.name} ${s.desc || ""} ${c.title}` }))),
-    ...PRODUCTS.map((p) => ({ type: "prod", title: p.name, icon: p.icon, sub: `Məhsul · ${p.cat}`, href: `#/mehsullar/${pcatById[p.cat]?.slug || ""}`, item: p, text: `${p.name} ${p.note} ${p.cat}` }))
+    ...PRODUCTS.map((p) => ({ type: "prod", title: p.name, icon: p.icon, sub: `Məhsul · ${p.cat}`, href: `#/mehsul/${p.slug}`, item: p, text: `${p.name} ${p.note} ${p.cat}` }))
   ].map((x) => ({ ...x, n: norm(x.text), nt: norm(x.title) }));
 
   function search(q, limit = 8) {
@@ -423,7 +490,7 @@
     if (!q.trim()) return closeResults();
     qItems = search(q, 8);
     qBox.innerHTML = (qItems.length ? qItems.map((x, i) => `
-      <a class="q-item${i === qSel ? " sel" : ""}" role="option" href="${x.href}" ${x.type !== "cat" ? `data-hl="${esc(x.title)}"` : ""}>
+      <a class="q-item${i === qSel ? " sel" : ""}" role="option" href="${x.href}" ${x.type === "svc" ? `data-hl="${esc(x.title)}"` : ""}>
         <span class="q-ic">${x.icon}</span><span class="q-txt"><b>${hlText(x.title, q)}</b><small>${esc(x.sub)}</small></span>
       </a>`).join("") : `<div class="q-empty">Nəticə yoxdur</div>`) +
       `<a class="q-all" href="#/axtar/${encodeURIComponent(q.trim())}">Bütün nəticələrə bax ↵</a>`;
@@ -442,7 +509,7 @@
       const q = qInput.value.trim();
       if (!q) return;
       const target = qSel >= 0 ? qItems[qSel] : null;
-      if (target && target.type !== "cat") highlight = target.title;
+      if (target && target.type === "svc") highlight = target.title;
       const href = target ? target.href : "#/axtar/" + encodeURIComponent(q);
       qInput.blur(); closeResults();
       if (location.hash === href) route(); else location.hash = href;
@@ -484,7 +551,54 @@
     if (e.key === "Escape") closeLb(); else if (e.key === "ArrowLeft") stepLb(-1); else if (e.key === "ArrowRight") stepLb(1);
   });
 
+  /* ---------- Number picker (WhatsApp / zəng) ---------- */
+  const pick = $("#pick");
+  function openPick(mode, msg) {
+    const list = mode === "wa" ? WA : PHONES;
+    if (list.length === 1) { // tək nömrə — birbaşa
+      if (mode === "wa") window.open(waLink(msg, 0), "_blank", "noopener"); else location.href = list[0].tel;
+      return;
+    }
+    $("#pickTitle").textContent = mode === "wa" ? "WhatsApp — hansı nömrəyə yazaq?" : "Hansı nömrəyə zəng edək?";
+    $("#pickList").innerHTML = list.map((p, i) => `
+      <a class="pick-item" data-direct href="${mode === "wa" ? waLink(msg, i) : p.tel}" ${mode === "wa" ? 'target="_blank" rel="noopener"' : ""}>
+        <i class="fi ${mode === "wa" ? "wa" : "ph"}">${mode === "wa" ? WA_ICON : PHONE_ICON}</i>
+        <span><b>${esc(p.number)}</b><small>${mode === "wa" ? "WhatsApp-da yaz" : "Zəng et"}</small></span>
+      </a>`).join("");
+    pick.hidden = false;
+    $(".pick-item", pick).focus();
+  }
+  const closePick = () => (pick.hidden = true);
+  pick.addEventListener("click", (e) => {
+    if (e.target === pick || e.target.closest("[data-pick-close]") || e.target.closest(".pick-item")) closePick();
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pick.hidden) closePick(); });
+  // Bütün WhatsApp və zəng linkləri — iki nömrə olduğu üçün seçim pəncərəsi açılır
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="https://wa.me/"], a[href^="tel:"]');
+    if (!a || a.hasAttribute("data-direct")) return;
+    e.preventDefault();
+    if (a.href.startsWith("tel:")) openPick("tel");
+    else openPick("wa", new URL(a.href).searchParams.get("text") || "");
+  }, true);
+
+  let toastT;
+  function toast(t) {
+    const el = $("#toast"); el.textContent = t; el.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(() => (el.hidden = true), 2200);
+  }
+
   /* ---------- Floating contact bubble ---------- */
+  $("#fabList").innerHTML =
+    WA.map((p, i) => `<a class="fab-item" data-direct target="_blank" rel="noopener" href="${waLink("Salam, Səyyar IT xidmətləri ilə bağlı sualım var.", i)}">
+      <i class="fi wa">${WA_ICON}</i><span><b>WhatsApp</b><small>${esc(p.number)}</small></span></a>`).join("") +
+    (CONTACT.instagram ? `<a class="fab-item" data-direct target="_blank" rel="noopener" href="https://instagram.com/${esc(CONTACT.instagram)}">
+      <i class="fi ig">${IG_ICON}</i><span><b>Instagram</b><small>@${esc(CONTACT.instagram)}</small></span></a>` : "") +
+    (CONTACT.telegram ? `<a class="fab-item" data-direct target="_blank" rel="noopener" href="https://t.me/${esc(CONTACT.telegram)}">
+      <i class="fi tg">${TG_ICON}</i><span><b>Telegram</b><small>Mesaj göndərin</small></span></a>` : "") +
+    PHONES.map((p) => `<a class="fab-item" data-direct href="${p.tel}">
+      <i class="fi ph">${PHONE_ICON}</i><span><b>Zəng et</b><small>${esc(p.number)}</small></span></a>`).join("");
+
   const fab = $("#fab");
   $("#fabBtn").addEventListener("click", () => {
     const open = fab.classList.toggle("open");

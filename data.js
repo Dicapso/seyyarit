@@ -4,11 +4,13 @@
           null   → "Tezliklə"
 */
 
-// Əlaqə nömrəsi (WhatsApp üçün yalnız rəqəmlər, məs: 994501234567)
+// Əlaqə nömrələri — number: göründüyü kimi (0 ilə), whatsapp: true → WhatsApp siyahısında da çıxır
 const CONTACT = {
-  phone: "+994 00 000 00 00",
-  whatsapp: "994000000000",
-  instagram: "",                  // yalnız istifadəçi adı (@ olmadan) — boş qalsa göstərilmir
+  phones: [
+    { number: "070 544 31 11", whatsapp: true },
+    { number: "051 332 21 13", whatsapp: true }
+  ],
+  instagram: "proqram.evi",       // yalnız istifadəçi adı (@ olmadan) — boş qalsa göstərilmir
   telegram: "",                   // boş qalsa göstərilmir
   email: "info@seyyarit.az"
 };
@@ -169,22 +171,23 @@ const SERVICE_CATEGORIES = [
   }
 ];
 
-// Məhsul kateqoriyaları — id: göstərilən ad, slug: linkdə görünən ad (latın, boşluqsuz), img: assets/img/ içindəki şəkil
+// Məhsul kateqoriyaları — id: göstərilən ad, slug: linkdə görünən ad (latın, boşluqsuz), svc: əlaqəli xidmət kateqoriyası, img: assets/img/ içindəki şəkil
 const PRODUCT_CATEGORIES = [
-  { id: "Lisenziyalar",       slug: "lisenziyalar", icon: "🔑", img: "assets/img/lisenziya.svg", desc: "Windows, Office, antivirus — orijinal açarlar" },
-  { id: "Kompüter hissələri", slug: "hisseler", icon: "🧩", img: "assets/img/hisseler.svg",  desc: "SSD, RAM, periferiya — quraşdırma ilə" },
-  { id: "Aksesuarlar",        slug: "aksesuarlar", icon: "🎧", img: "assets/img/aksesuar.svg",  desc: "Kabel, adapter, qulaqlıq, qoruyucular" },
-  { id: "Kameralar",          slug: "kameralar", icon: "📷", img: "assets/img/kamera.svg",    desc: "IP kameralar, NVR, uzaqdan baxış" },
-  { id: "Giriş-çıxış",        slug: "giris-cixis", icon: "🚪", img: "assets/img/giris.svg",     desc: "Turniket, şlaqbaum, Face ID terminal" },
-  { id: "Şəbəkə",             slug: "sebeke", icon: "📶", img: "assets/img/sebeke.svg",    desc: "Router, switch, rack kabin" }
+  { id: "Lisenziyalar",       slug: "lisenziyalar", svc: "proqram", icon: "🔑", img: "assets/img/lisenziya.svg", desc: "Windows, Office, antivirus — orijinal açarlar" },
+  { id: "Kompüter hissələri", slug: "hisseler", svc: "komputer", icon: "🧩", img: "assets/img/hisseler.svg",  desc: "SSD, RAM, periferiya — quraşdırma ilə" },
+  { id: "Aksesuarlar",        slug: "aksesuarlar", svc: "telefon", icon: "🎧", img: "assets/img/aksesuar.svg",  desc: "Kabel, adapter, qulaqlıq, qoruyucular" },
+  { id: "Kameralar",          slug: "kameralar", svc: "tehlukesizlik", icon: "📷", img: "assets/img/kamera.svg",    desc: "IP kameralar, NVR, uzaqdan baxış" },
+  { id: "Giriş-çıxış",        slug: "giris-cixis", svc: "giris", icon: "🚪", img: "assets/img/giris.svg",     desc: "Turniket, şlaqbaum, Face ID terminal" },
+  { id: "Şəbəkə",             slug: "sebeke", svc: "sebeke", icon: "📶", img: "assets/img/sebeke.svg",    desc: "Router, switch, rack kabin" }
 ];
 
-// Satış məhsulları — cat: yuxarıdakı kateqoriya id-si; img (istəyə görə): öz şəkliniz, məs "assets/img/mehsul/ssd.jpg"
+// Satış məhsulları — hər birinin öz səhifəsi var (#/mehsul/...). cat: yuxarıdakı kateqoriya id-si;
+//   desc: məhsul səhifəsindəki təsvir, features: xüsusiyyətlər siyahısı (hər ikisi istəyə görə); img (istəyə görə): öz şəkliniz, məs "assets/img/mehsul/ssd.jpg"
 const PRODUCTS = [
-  { name: "Windows 11 Pro lisenziyası", cat: "Lisenziyalar", icon: "🪟", price: null, note: "Orijinal açar + quraşdırma" },
-  { name: "Microsoft Office 2021 Pro Plus", cat: "Lisenziyalar", icon: "📄", price: null, note: "Ömürlük lisenziya" },
+  { name: "Windows 11 Pro lisenziyası", cat: "Lisenziyalar", icon: "🪟", price: null, note: "Orijinal açar + quraşdırma", desc: "Orijinal Windows 11 Pro açarı — quraşdırma və aktivləşdirmə ilə birlikdə.", features: ["Orijinal lisenziya açarı", "Təmiz quraşdırma və drayverlər", "Aktivləşdirmə yerində edilir", "Windows 10-dan yenilənmə imkanı"] },
+  { name: "Microsoft Office 2021 Pro Plus", cat: "Lisenziyalar", icon: "📄", price: null, note: "Ömürlük lisenziya", desc: "Word, Excel, PowerPoint, Outlook və digər proqramlar — birdəfəlik ödənişlə.", features: ["Ömürlük lisenziya", "Quraşdırma və aktivləşdirmə", "Azərbaycan / rus / ingilis interfeysi"] },
   { name: "Antivirus (1 il)", cat: "Lisenziyalar", icon: "🛡️", price: null, note: "1–3 cihaz" },
-  { name: "SSD disk", cat: "Kompüter hissələri", icon: "💾", price: null, note: "128 / 256 / 512 GB" },
+  { name: "SSD disk", cat: "Kompüter hissələri", icon: "💾", price: null, note: "128 / 256 / 512 GB", desc: "Köhnə HDD-ni SSD ilə əvəz etmək kompüteri bir neçə dəfə sürətləndirir.", features: ["128 / 256 / 512 GB həcmlər", "Notebook və stolüstü kompüter üçün", "Məlumatların köçürülməsi ilə quraşdırma"] },
   { name: "RAM (operativ yaddaş)", cat: "Kompüter hissələri", icon: "🧩", price: null, note: "Notebook və PC üçün" },
   { name: "USB Hub", cat: "Kompüter hissələri", icon: "🔀", price: null, note: "USB-A / USB-C" },
   { name: "Kompüter aksesuarları", cat: "Kompüter hissələri", icon: "🖱️", price: null, note: "Siçan, klaviatura və s." },
@@ -197,20 +200,20 @@ const PRODUCTS = [
   { name: "Kamera qoruyucusu", cat: "Aksesuarlar", icon: "📸", price: null, note: "Telefon kamerası üçün" },
   { name: "Smart saat aksesuarları", cat: "Aksesuarlar", icon: "⌚", price: null, note: "Kəmər, şarj, qoruyucu" },
   { name: "Printer kabeli", cat: "Aksesuarlar", icon: "🖨️", price: null, note: "USB-B" },
-  { name: "IP kamera 4MP (dome)", cat: "Kameralar", icon: "📷", price: null, note: "Gecə görüşü, PoE" },
-  { name: "IP kamera 4MP (bullet)", cat: "Kameralar", icon: "📹", price: null, note: "Açıq hava, IP67" },
+  { name: "IP kamera 4MP (dome)", cat: "Kameralar", icon: "📷", price: null, note: "Gecə görüşü, PoE", desc: "Daxili məkanlar üçün tavan tipli IP kamera.", features: ["4 MP görüntü", "Gecə görüşü (IR)", "PoE ilə qidalanma — bir kabel", "Telefondan canlı baxış"] },
+  { name: "IP kamera 4MP (bullet)", cat: "Kameralar", icon: "📹", price: null, note: "Açıq hava, IP67", desc: "Açıq hava üçün suya və toza davamlı IP kamera.", features: ["4 MP görüntü", "IP67 qoruma", "Gecə görüşü (IR)", "PoE ilə qidalanma"] },
   { name: "Wi‑Fi kamera (ev üçün)", cat: "Kameralar", icon: "🏠", price: null, note: "Telefondan izləmə, 2 tərəfli səs" },
-  { name: "Kamera dəsti 4 + NVR", cat: "Kameralar", icon: "🎥", price: null, note: "Hazır komplekt + quraşdırma" },
-  { name: "NVR 8 kanal", cat: "Kameralar", icon: "🗄️", price: null, note: "HDD daxil deyil" },
-  { name: "Tripod turniket", cat: "Giriş-çıxış", icon: "🚪", price: null, note: "Kart oxuyucu ilə" },
-  { name: "Avtomatik şlaqbaum", cat: "Giriş-çıxış", icon: "🚧", price: null, note: "3–6 m qol" },
+  { name: "Kamera dəsti 4 + NVR", cat: "Kameralar", icon: "🎥", price: null, note: "Hazır komplekt + quraşdırma", desc: "Ev, mağaza və kiçik ofis üçün hazır kamera komplekti — quraşdırma ilə.", features: ["4 IP kamera + NVR", "Kabel çəkilişi və quraşdırma", "Telefona uzaqdan baxışın sazlanması"] },
+  { name: "NVR 8 kanal", cat: "Kameralar", icon: "🗄️", price: null, note: "HDD daxil deyil", desc: "8 kameraya qədər yazı və idarəetmə üçün qeydiyyatçı.", features: ["8 IP kamera dəstəyi", "HDD ayrıca seçilir", "Telefon və kompüterdən baxış"] },
+  { name: "Tripod turniket", cat: "Giriş-çıxış", icon: "🚪", price: null, note: "Kart oxuyucu ilə", desc: "Ofis, zavod və idarələr üçün giriş-çıxışa nəzarət turniketi.", features: ["Kart oxuyucu ilə", "Davamiyyət sistemi ilə inteqrasiya", "Quraşdırma və servis"] },
+  { name: "Avtomatik şlaqbaum", cat: "Giriş-çıxış", icon: "🚧", price: null, note: "3–6 m qol", desc: "Parkinq və həyət girişləri üçün avtomatik şlaqbaum.", features: ["3–6 m qol uzunluğu", "Pult və ya kartla idarə", "Quraşdırma və texniki xidmət"] },
   { name: "Kart oxuyucu + elektron kilid", cat: "Giriş-çıxış", icon: "🔐", price: null, note: "Ofis qapıları üçün" },
-  { name: "Face ID terminal", cat: "Giriş-çıxış", icon: "🙂", price: null, note: "Üz + barmaq izi + kart" },
-  { name: "PoE switch 8 port", cat: "Şəbəkə", icon: "🔌", price: null, note: "Gigabit, 120W" },
-  { name: "Wi‑Fi router", cat: "Şəbəkə", icon: "📶", price: null, note: "Dual band, mesh dəstəyi" },
+  { name: "Face ID terminal", cat: "Giriş-çıxış", icon: "🙂", price: null, note: "Üz + barmaq izi + kart", desc: "Üz, barmaq izi və kartla tanıma — işçi davamiyyəti və qapı nəzarəti.", features: ["Üz + barmaq izi + kart", "Davamiyyət hesabatları", "Elektron kilidə qoşulma"] },
+  { name: "PoE switch 8 port", cat: "Şəbəkə", icon: "🔌", price: null, note: "Gigabit, 120W", desc: "Kameraları və Wi‑Fi nöqtələrini bir kabellə həm şəbəkəyə, həm enerjiyə qoşur.", features: ["8 PoE port", "Gigabit sürət", "120W ümumi güc"] },
+  { name: "Wi‑Fi router", cat: "Şəbəkə", icon: "📶", price: null, note: "Dual band, mesh dəstəyi", desc: "Ev və ofis üçün iki diapazonlu Wi‑Fi router.", features: ["Dual band (2.4 + 5 GHz)", "Mesh dəstəyi", "Quraşdırma və sazlanma"] },
   { name: "Wi‑Fi mesh sistemi", cat: "Şəbəkə", icon: "🛰️", price: null, note: "Böyük ev və ofis üçün" },
   { name: "Patch panel + kabel", cat: "Şəbəkə", icon: "🧵", price: null, note: "Cat6, reqlaj ilə" },
-  { name: "Rack kabin 12U", cat: "Şəbəkə", icon: "🗃️", price: null, note: "Divar tipli, şüşə qapı" }
+  { name: "Rack kabin 12U", cat: "Şəbəkə", icon: "🗃️", price: null, note: "Divar tipli, şüşə qapı", desc: "Server və şəbəkə avadanlığı üçün divar tipli kabin.", features: ["12U həcm", "Şüşə qapı, kilid", "Yığılma və kabel reqlajı"] }
 ];
 
 // Qalereya — img: assets/gallery/ içindəki şəkil. İndiki SVG-lər nümunədir:
