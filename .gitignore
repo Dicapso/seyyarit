@@ -9,3 +9,4 @@
 !.env.example
 .wrangler/
 wrangler.jsonc
+logo-variantlar/
