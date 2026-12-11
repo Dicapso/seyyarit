@@ -169,14 +169,14 @@ const SERVICE_CATEGORIES = [
   }
 ];
 
-// Məhsul kateqoriyaları — img: assets/img/ içindəki şəkil
+// Məhsul kateqoriyaları — id: göstərilən ad, slug: linkdə görünən ad (latın, boşluqsuz), img: assets/img/ içindəki şəkil
 const PRODUCT_CATEGORIES = [
-  { id: "Lisenziyalar",       img: "assets/img/lisenziya.svg", desc: "Windows, Office, antivirus — orijinal açarlar" },
-  { id: "Kompüter hissələri", img: "assets/img/hisseler.svg",  desc: "SSD, RAM, periferiya — quraşdırma ilə" },
-  { id: "Aksesuarlar",        img: "assets/img/aksesuar.svg",  desc: "Kabel, adapter, qulaqlıq, qoruyucular" },
-  { id: "Kameralar",          img: "assets/img/kamera.svg",    desc: "IP kameralar, NVR, uzaqdan baxış" },
-  { id: "Giriş-çıxış",        img: "assets/img/giris.svg",     desc: "Turniket, şlaqbaum, Face ID terminal" },
-  { id: "Şəbəkə",             img: "assets/img/sebeke.svg",    desc: "Router, switch, rack kabin" }
+  { id: "Lisenziyalar",       slug: "lisenziyalar", icon: "🔑", img: "assets/img/lisenziya.svg", desc: "Windows, Office, antivirus — orijinal açarlar" },
+  { id: "Kompüter hissələri", slug: "hisseler", icon: "🧩", img: "assets/img/hisseler.svg",  desc: "SSD, RAM, periferiya — quraşdırma ilə" },
+  { id: "Aksesuarlar",        slug: "aksesuarlar", icon: "🎧", img: "assets/img/aksesuar.svg",  desc: "Kabel, adapter, qulaqlıq, qoruyucular" },
+  { id: "Kameralar",          slug: "kameralar", icon: "📷", img: "assets/img/kamera.svg",    desc: "IP kameralar, NVR, uzaqdan baxış" },
+  { id: "Giriş-çıxış",        slug: "giris-cixis", icon: "🚪", img: "assets/img/giris.svg",     desc: "Turniket, şlaqbaum, Face ID terminal" },
+  { id: "Şəbəkə",             slug: "sebeke", icon: "📶", img: "assets/img/sebeke.svg",    desc: "Router, switch, rack kabin" }
 ];
 
 // Satış məhsulları — cat: yuxarıdakı kateqoriya id-si; img (istəyə görə): öz şəkliniz, məs "assets/img/mehsul/ssd.jpg"
@@ -211,4 +211,17 @@ const PRODUCTS = [
   { name: "Wi‑Fi mesh sistemi", cat: "Şəbəkə", icon: "🛰️", price: null, note: "Böyük ev və ofis üçün" },
   { name: "Patch panel + kabel", cat: "Şəbəkə", icon: "🧵", price: null, note: "Cat6, reqlaj ilə" },
   { name: "Rack kabin 12U", cat: "Şəbəkə", icon: "🗃️", price: null, note: "Divar tipli, şüşə qapı" }
+];
+
+// Qalereya — img: assets/gallery/ içindəki şəkil. İndiki SVG-lər nümunədir:
+// öz işlərinizin fotolarını (jpg/webp) qoyub yolları dəyişin. cat: xidmət kateqoriyası id-si (filtr üçün)
+const GALLERY = [
+  { img: "assets/gallery/kamera-ofis.svg",    title: "Ofisdə kamera sistemi",        cat: "tehlukesizlik", desc: "IP kameralar, NVR və monitorda canlı baxış" },
+  { img: "assets/gallery/rack-kabin.svg",     title: "Rack kabin yığılması",         cat: "sebeke",        desc: "Patch panel, switch və kabel reqlajı" },
+  { img: "assets/gallery/turniket.svg",       title: "Turniket quraşdırılması",      cat: "giris",         desc: "Kart oxuyuculu tripod turniketlər" },
+  { img: "assets/gallery/slaqbaum.svg",       title: "Avtomatik şlaqbaum",           cat: "giris",         desc: "Parkinq girişi üçün şlaqbaum" },
+  { img: "assets/gallery/sebeke-kabel.svg",   title: "Ofis şəbəkəsinin çəkilməsi",   cat: "sebeke",        desc: "Kabel kanalı, rozetkalar və switch" },
+  { img: "assets/gallery/face-id.svg",        title: "Face ID terminal",             cat: "tehlukesizlik", desc: "Üzlə tanıma və işçi davamiyyəti" },
+  { img: "assets/gallery/notebook-temir.svg", title: "Notebook təmiri və sazlanması", cat: "temir",        desc: "Profilaktika, hissə dəyişimi, Windows" },
+  { img: "assets/gallery/telefon-temir.svg",  title: "Telefon ekranının dəyişdirilməsi", cat: "temir",     desc: "Ekran, batareya, şarj girişi" }
 ];
