@@ -43,9 +43,13 @@
     .replace(/ş/g, "s").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ё/g, "е").replace(/[‑–—]/g, "-");
 
   const slugify = (t) => norm(t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const seen = {};
-  PRODUCTS.forEach((p) => { let b = slugify(p.name) || "mehsul", k = b, i = 2; while (seen[k]) k = `${b}-${i++}`; seen[k] = 1; p.slug = k; });
-  const prodBySlug = Object.fromEntries(PRODUCTS.map((p) => [p.slug, p]));
+  let prodBySlug = {};
+  function indexProducts() {
+    const seen = {};
+    PRODUCTS.forEach((p) => { let b = slugify(p.name) || "mehsul", k = b, i = 2; while (seen[k]) k = `${b}-${i++}`; seen[k] = 1; p.slug = k; });
+    prodBySlug = Object.fromEntries(PRODUCTS.map((p) => [p.slug, p]));
+  }
+  indexProducts();
 
   const SVC = SERVICE_CATEGORIES;
   const PCAT = PRODUCT_CATEGORIES;
@@ -713,4 +717,20 @@
     route(keepScroll);
   }
   renderAll();
+
+  /* ---------- Paneldən təsdiqlənmiş məhsullar (panel.html → /api/products) ---------- */
+  fetch("/api/products", { cache: "no-store" }).then((r) => (r.ok ? r.json() : [])).then((list) => {
+    if (!Array.isArray(list) || !list.length) return;
+    const names = new Set(PRODUCTS.map((p) => p.name));
+    list.forEach((x) => {
+      if (!x?.name || names.has(x.name)) return;
+      const cat = pcatById[x.cat] ? x.cat : PCAT[0].id;
+      PRODUCTS.push({
+        name: x.name, cat, icon: pcatById[cat].icon, price: null, note: x.note || "",
+        features: Array.isArray(x.params) ? x.params : [], fromPanel: true
+      });
+    });
+    indexProducts();
+    renderAll(true);
+  }).catch(() => {});
 })();
