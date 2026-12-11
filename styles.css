@@ -405,3 +405,17 @@ img { max-width: 100%; }
   .logo-text small { display: none; }
   .gal-grid { grid-template-columns: 1fr; }
 }
+
+/* ===== LANGUAGE SWITCH ===== */
+.lang-sw { display: flex; flex: none; margin-left: auto; padding: 3px; gap: 2px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); }
+.lang-sw button { min-width: 34px; height: 30px; padding: 0 6px; border: 0; border-radius: 8px; background: none; color: var(--muted);
+  font: 800 12px Manrope, sans-serif; letter-spacing: .04em; cursor: pointer; transition: .15s; }
+.lang-sw button:hover { color: var(--ink); }
+.lang-sw button[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.lang-sw + .nav-cta { margin-left: 0; }
+@media (max-width: 720px) {
+  .nav-in { grid-template-columns: auto 1fr auto; grid-template-areas: "burger logo lang" "search search search"; }
+  .lang-sw { grid-area: lang; margin: 0; }
+  .lang-sw button { min-width: 30px; height: 28px; }
+  .nav-cta { display: none; }
+}

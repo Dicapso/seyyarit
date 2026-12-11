@@ -4,7 +4,8 @@ $src  = $PSScriptRoot
 $dist = Join-Path $env:TEMP "seyyarit-dist"
 if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
 New-Item -ItemType Directory $dist | Out-Null
-Copy-Item (Join-Path $src "index.html"), (Join-Path $src "app.js"), (Join-Path $src "data.js"), (Join-Path $src "styles.css") $dist
+Copy-Item (Join-Path $src "index.html"), (Join-Path $src "styles.css") $dist
+Copy-Item (Join-Path $src "*.js") $dist   # app.js, data.js, i18n-*.js
 Copy-Item (Join-Path $src "assets") $dist -Recurse
 Push-Location $dist
 # Wrangler xəbərdarlıqları stderr-ə yazır; PowerShell 5.1 bunu səhv saymasın

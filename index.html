@@ -15,23 +15,24 @@
 
 <header class="nav">
   <div class="nav-in">
-    <button class="burger" id="burger" aria-label="Menyu" aria-controls="side" aria-expanded="false"><span></span><span></span><span></span></button>
+    <button class="burger" id="burger" aria-label="Menyu" data-i18n-aria="menu" aria-controls="side" aria-expanded="false"><span></span><span></span><span></span></button>
     <a href="#/" class="logo" aria-label="Səyyar IT Xidmətləri — ana səhifə">
       <img src="assets/logo.svg" alt="" class="logo-mark" width="40" height="40">
       <span class="logo-text"><span>Səyyar <b>IT</b></span><small>Xidmətləri</small></span>
     </a>
     <div class="search" id="search" role="search">
       <svg class="search-ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg>
-      <input type="search" id="q" placeholder="Xidmət və ya məhsul axtar…" autocomplete="off" aria-label="Axtar" aria-controls="qResults">
+      <input type="search" id="q" placeholder="Xidmət və ya məhsul axtar…" data-i18n-ph="searchPh" autocomplete="off" aria-label="Axtar" data-i18n-aria="search" aria-controls="qResults">
       <kbd class="search-kbd">Ctrl K</kbd>
       <div class="q-results" id="qResults" role="listbox" hidden></div>
     </div>
-    <a href="#/elaqe" class="btn btn-sm nav-cta">Sifariş et</a>
+    <div class="lang-sw" id="langSw" role="group" aria-label="Dil" data-i18n-aria="lang"></div>
+    <a href="#/elaqe" class="btn btn-sm nav-cta" data-i18n="cta">Sifariş et</a>
   </div>
 </header>
 
 <div class="layout">
-  <aside class="side" id="side" aria-label="Kateqoriyalar">
+  <aside class="side" id="side" aria-label="Kateqoriyalar" data-i18n-aria="catsAria">
     <nav class="side-in" id="sideNav"></nav>
   </aside>
   <div class="side-backdrop" id="sideBackdrop"></div>
@@ -42,7 +43,7 @@
     <footer class="foot">
       <div class="foot-in">
         <span>© <span id="yr"></span> Səyyar IT Xidmətləri</span>
-        <span>Bütün proqramlar orijinal lisenziya ilə</span>
+        <span data-i18n="foot2">Bütün proqramlar orijinal lisenziya ilə</span>
         <span class="credit">Editor: Tural Zamanlı ·&nbsp;<img src="assets/korbelyn-mark.png" alt="" width="18" height="18">KORBELYN SYSTEMS</span>
       </div>
     </footer>
@@ -50,33 +51,35 @@
 </div>
 
 <div class="lightbox" id="lightbox" hidden>
-  <button class="lb-close" data-lb="close" aria-label="Bağla">✕</button>
-  <button class="lb-nav prev" data-lb="prev" aria-label="Əvvəlki">‹</button>
+  <button class="lb-close" data-lb="close" aria-label="Bağla" data-i18n-aria="close">✕</button>
+  <button class="lb-nav prev" data-lb="prev" aria-label="Əvvəlki" data-i18n-aria="prev">‹</button>
   <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
-  <button class="lb-nav next" data-lb="next" aria-label="Növbəti">›</button>
+  <button class="lb-nav next" data-lb="next" aria-label="Növbəti" data-i18n-aria="next">›</button>
 </div>
 
 <div class="pick" id="pick" hidden>
   <div class="pick-box" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
     <b id="pickTitle">Nömrə seçin</b>
     <div class="pick-list" id="pickList"></div>
-    <button class="pick-cancel" data-pick-close>Ləğv et</button>
+    <button class="pick-cancel" data-pick-close data-i18n="cancel">Ləğv et</button>
   </div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <div class="fab" id="fab">
   <div class="fab-menu" id="fabMenu">
-    <div class="fab-head"><b>Bizimlə əlaqə</b><small>Hər gün 09:00 – 21:00</small></div>
+    <div class="fab-head"><b data-i18n="fabHead">Bizimlə əlaqə</b><small data-i18n="hours">Hər gün 09:00 – 21:00</small></div>
     <div class="fab-list" id="fabList"></div>
   </div>
-  <button class="fab-btn" id="fabBtn" aria-label="Əlaqə" aria-expanded="false" aria-controls="fabMenu">
+  <button class="fab-btn" id="fabBtn" aria-label="Əlaqə" data-i18n-aria="contactAria" aria-expanded="false" aria-controls="fabMenu">
     <svg class="ic-open" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2zm3 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
     <svg class="ic-close" viewBox="0 0 24 24"><path fill="currentColor" d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7l1.4-1.4 6.3 6.3 6.3-6.3z"/></svg>
   </button>
 </div>
 
 <script src="data.js"></script>
+<script src="i18n-data.js"></script>
+<script src="i18n-ui.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

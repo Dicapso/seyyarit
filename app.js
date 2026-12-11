@@ -2,6 +2,26 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  /* ---------- Dil ---------- */
+  const LANG_IDS = LANGS.map((l) => l.id);
+  let LANG = (() => {
+    const q = new URLSearchParams(location.search).get("lang");
+    if (LANG_IDS.includes(q)) return q;
+    try { const s = localStorage.getItem("lang"); if (LANG_IDS.includes(s)) return s; } catch (_) {}
+    return "az";
+  })();
+  // UI mətni: L("key", arg0, arg1…)
+  const L = (k, ...a) => {
+    let s = UI[LANG]?.[k] ?? UI.az[k] ?? k;
+    a.forEach((v, i) => (s = s.split(`{${i}}`).join(v)));
+    return s;
+  };
+  // Data mətni (data.js) → seçilmiş dil
+  const TR = { ru: {}, en: {} };
+  (typeof I18N_DATA !== "undefined" ? I18N_DATA : []).forEach(([az, ru, en]) => { TR.ru[az] = ru; TR.en[az] = en; });
+  const T = (txt) => (txt == null || LANG === "az" ? txt : TR[LANG][txt] ?? txt);
+
   // Nömrələr: "070 544 31 11" → +994705443111
   const PHONES = CONTACT.phones.map((p) => {
     const intl = "994" + p.number.replace(/\D/g, "").replace(/^0/, "");
@@ -9,19 +29,18 @@
   });
   const WA = PHONES.filter((p) => p.whatsapp);
   const waLink = (msg, i = 0) => `https://wa.me/${(WA[i] || PHONES[0]).intl}?text=${encodeURIComponent(msg)}`;
-  const askLink = (name) => waLink(`Salam! "${name}" qiyməti ilə maraqlanıram.`);
+  const askLink = (name) => waLink(L("waAsk", T(name)));
   const tel = () => PHONES[0].tel;
-  const SITE = "Səyyar IT Xidmətləri";
   const svgI = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
   const WA_ICON = svgI("M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z");
   const IG_ICON = svgI("M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 3.8c2.7 0 3 0 4 .1 2.7.1 4 1.4 4.1 4.1v8c-.1 2.7-1.4 4-4.1 4.1h-8c-2.7-.1-4-1.4-4.1-4.1V8c.1-2.7 1.4-4 4.1-4.1h4zM12 2H8C4.4 2.2 2.2 4.4 2 8v8c.2 3.6 2.4 5.8 6 6h8c3.6-.2 5.8-2.4 6-6V8c-.2-3.6-2.4-5.8-6-6h-4z");
   const TG_ICON = svgI("M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.8.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 9-8.1c.4-.3-.1-.5-.6-.2L6.4 13 1.6 11.5c-1-.3-1-1 .2-1.5l18.7-7.2c.9-.3 1.6.2 1.4 1.5z");
   const PHONE_ICON = svgI("M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z");
 
-  // Azərbaycan hərflərini sadələşdir: "sebeke" yazanda "Şəbəkə" tapılsın
+  // Hərfləri sadələşdir: "sebeke" yazanda "Şəbəkə", "еж" → "ёж" tapılsın
   const norm = (t) => String(t).toLowerCase()
     .replace(/[əä]/g, "e").replace(/ı/g, "i").replace(/i̇/g, "i").replace(/ö/g, "o").replace(/ü/g, "u")
-    .replace(/ş/g, "s").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/[‑–—]/g, "-");
+    .replace(/ş/g, "s").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ё/g, "е").replace(/[‑–—]/g, "-");
 
   const slugify = (t) => norm(t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const seen = {};
@@ -41,57 +60,52 @@
 
   /* ---------- Contacts ---------- */
   function wireContacts(root = document) {
-    $$(".js-wa", root).forEach((a) => (a.href = waLink("Salam, Səyyar IT xidmətləri ilə bağlı sualım var.")));
+    $$(".js-wa", root).forEach((a) => (a.href = waLink(L("waHello"))));
     $$(".js-phone-btn", root).forEach((a) => (a.href = tel()));
     $$(".js-ig", root).forEach((a) => {
       if (!CONTACT.instagram) return a.closest("li, .fab-item")?.remove();
       a.href = "https://instagram.com/" + CONTACT.instagram;
       if (a.classList.contains("js-ig-text")) a.textContent = "@" + CONTACT.instagram;
     });
-    $$(".js-tg", root).forEach((a) => {
-      if (!CONTACT.telegram) return a.closest("li, .fab-item")?.remove();
-      a.href = "https://t.me/" + CONTACT.telegram;
-    });
     $$(".js-mail", root).forEach((a) => { a.href = "mailto:" + CONTACT.email; a.textContent = CONTACT.email; });
   }
-  wireContacts();
   $("#yr").textContent = new Date().getFullYear();
 
   /* ---------- Shared pieces ---------- */
   function priceTag(p, name) {
-    if (!SHOW_PRICES) return `<a class="price ask" href="${askLink(name)}" target="_blank" rel="noopener">Qiyməti öyrən</a>`;
-    if (p == null) return `<span class="price soon">Tezliklə</span>`;
-    return `<span class="price">${typeof p === "number" ? p + " ₼" : esc(p)}</span>`;
+    if (!SHOW_PRICES) return `<a class="price ask" href="${askLink(name)}" target="_blank" rel="noopener">${L("askPrice")}</a>`;
+    if (p == null) return `<span class="price soon">${L("soon")}</span>`;
+    return `<span class="price">${typeof p === "number" ? p + " ₼" : esc(T(p))}</span>`;
   }
-  const crumbs = (items) => `<nav class="crumbs" aria-label="Yol"><a href="#/">Ana səhifə</a>${items.map(([t, h]) =>
+  const crumbs = (items) => `<nav class="crumbs" aria-label="${L("crumbs")}"><a href="#/">${L("home")}</a>${items.map(([t, h]) =>
     ` <span>/</span> ${h ? `<a href="${h}">${esc(t)}</a>` : `<b>${esc(t)}</b>`}`).join("")}</nav>`;
   const pageHead = (eyebrow, title, text) =>
     `<div class="sec-head"><span class="eyebrow">${esc(eyebrow)}</span><h1 class="h2">${esc(title)}</h1>${text ? `<p>${esc(text)}</p>` : ""}</div>`;
 
   const svcTiles = () => `<div class="svc-tiles">${SVC.map((c) => `
     <a class="svc-tile" href="#/xidmetler/${c.id}">
-      <span class="svc-tile-ic">${c.icon}</span><b>${esc(c.title)}</b><em>${c.services.length} xidmət</em>
+      <span class="svc-tile-ic">${c.icon}</span><b>${esc(T(c.title))}</b><em>${L("nSvc", c.services.length)}</em>
     </a>`).join("")}</div>`;
 
   const catCards = () => `<div class="cat-grid">${PCAT.map((c) => `
     <a class="cat-card" href="#/mehsullar/${c.slug}">
       <img src="${esc(c.img)}" alt="" loading="lazy">
-      <span class="cat-body"><b>${esc(c.id)}</b><small>${esc(c.desc)}</small></span>
-      <em>${prodCount(c.id)} məhsul</em>
+      <span class="cat-body"><b>${esc(T(c.id))}</b><small>${esc(T(c.desc))}</small></span>
+      <em>${L("nProd", prodCount(c.id))}</em>
     </a>`).join("")}</div>`;
 
   const galleryGrid = (list) => `<div class="gal-grid">${list.map((g) => `
-    <figure class="gal-item" data-gi="${GAL.indexOf(g)}" tabindex="0" role="button" aria-label="${esc(g.title)}">
-      <img src="${esc(g.img)}" alt="${esc(g.title)}" loading="lazy">
-      <figcaption><b>${esc(g.title)}</b>${g.desc ? `<small>${esc(g.desc)}</small>` : ""}</figcaption>
+    <figure class="gal-item" data-gi="${GAL.indexOf(g)}" tabindex="0" role="button" aria-label="${esc(T(g.title))}">
+      <img src="${esc(g.img)}" alt="${esc(T(g.title))}" loading="lazy">
+      <figcaption><b>${esc(T(g.title))}</b>${g.desc ? `<small>${esc(T(g.desc))}</small>` : ""}</figcaption>
     </figure>`).join("")}</div>`;
 
   const svcCard = (s, cat) => `
     <article class="svc" data-name="${esc(s.name)}">
       <div class="svc-top"><div class="svc-ic">${cat.icon}</div>${priceTag(s.price, s.name)}</div>
-      <h3>${esc(s.name)}</h3>
-      ${s.desc ? `<p>${esc(s.desc)}</p>` : ""}
-      <button class="link" data-order="${esc(s.name)}">Sifariş et →</button>
+      <h3>${esc(T(s.name))}</h3>
+      ${s.desc ? `<p>${esc(T(s.desc))}</p>` : ""}
+      <button class="link" data-order="${esc(s.name)}">${L("orderLink")}</button>
     </article>`;
 
   const prodImg = (p) => p.img || pcatById[p.cat]?.img || "";
@@ -102,26 +116,22 @@
         ${p.img ? "" : `<span class="prod-ic">${p.icon}</span>`}
       </a>
       <div class="prod-info">
-        <a class="tag" href="#/mehsullar/${pcatById[p.cat]?.slug || ""}">${esc(p.cat)}</a>
-        <h3><a href="#/mehsul/${p.slug}">${esc(p.name)}</a></h3>
-        <p>${esc(p.note)}</p>
+        <a class="tag" href="#/mehsullar/${pcatById[p.cat]?.slug || ""}">${esc(T(p.cat))}</a>
+        <h3><a href="#/mehsul/${p.slug}">${esc(T(p.name))}</a></h3>
+        <p>${esc(T(p.note))}</p>
       </div>
       <div class="prod-foot${SHOW_PRICES ? "" : " ask"}">
-        ${SHOW_PRICES ? `<b>${p.price ? p.price + " ₼" : "Qiymət soruşun"}</b>` : `<span class="muted-sm">Qiymət — sorğu ilə</span>`}
-        <a class="btn btn-sm" target="_blank" rel="noopener" href="${askLink(p.name)}">${SHOW_PRICES ? "Sifariş" : "Qiyməti öyrən"}</a>
+        ${SHOW_PRICES ? `<b>${p.price ? p.price + " ₼" : L("priceAsk")}</b>` : `<span class="muted-sm">${L("priceByReq")}</span>`}
+        <a class="btn btn-sm" target="_blank" rel="noopener" href="${askLink(p.name)}">${SHOW_PRICES ? L("orderBtn") : L("askPrice")}</a>
       </div>
     </article>`;
 
-  const steps = () => `<ol class="steps">
-      <li><b>1</b><h3>Sorğu</h3><p>Zəng edin, WhatsApp yazın və ya formu doldurun.</p></li>
-      <li><b>2</b><h3>Baxış və qiymət</h3><p>Ehtiyacı dəqiqləşdirir, şəffaf qiymət təklif edirik.</p></li>
-      <li><b>3</b><h3>Yerində icra</h3><p>Usta ünvana gəlir, quraşdırma və yazılmanı edir.</p></li>
-      <li><b>4</b><h3>Servis</h3><p>Zəmanət və sonrakı texniki dəstək.</p></li>
-    </ol>`;
+  const steps = () => `<ol class="steps">${[1, 2, 3, 4].map((i) =>
+    `<li><b>${i}</b><h3>${L(`s${i}t`)}</h3><p>${L(`s${i}d`)}</p></li>`).join("")}</ol>`;
 
   const ctaBand = () => `<section class="cta-band">
-      <div><h2 class="h3">Qiyməti öyrənmək istəyirsiniz?</h2><p>Ehtiyacınızı yazın — tezliklə cavab verək.</p></div>
-      <div class="cta-btns"><a class="btn btn-wa js-wa" target="_blank" rel="noopener" href="#">WhatsApp-a yaz</a><a class="btn btn-ghost js-phone-btn" href="#">Zəng et</a></div>
+      <div><h2 class="h3">${L("ctaT")}</h2><p>${L("ctaD")}</p></div>
+      <div class="cta-btns"><a class="btn btn-wa js-wa" target="_blank" rel="noopener" href="#">${L("ctaWa")}</a><a class="btn btn-ghost js-phone-btn" href="#">${L("call")}</a></div>
     </section>`;
 
   /* ---------- Views ---------- */
@@ -129,48 +139,48 @@
     const all = SVC.flatMap((c) => c.services.map((s) => ({ ...s, icon: c.icon, cat: c.id })));
     const pop = POPULAR.map((n) => all.find((s) => s.name === n)).filter(Boolean);
     return {
-      title: `${SITE} — Proqram təminatı, təhlükəsizlik və şəbəkə həlləri`,
+      title: `${L("site")} — ${L("siteTag")}`,
       html: `
       <section class="hero">
         <div class="hero-in">
           <div>
-            <span class="pill">🚗 Ünvanınıza gəlirik — Bakı və rayonlar</span>
-            <h1>Kompüterdən təhlükəsizliyə qədər — <em>bütün IT işləri</em> bir ünvanda</h1>
-            <p class="lead">Windows və lisenziyalı proqramlar, kamera və turniket sistemləri, şəbəkə quraşdırılması. Usta ofisinizə, evinizə və ya obyektinizə gəlir.</p>
-            <div class="hero-btns"><a href="#/xidmetler" class="btn">Xidmətlər</a><a href="#/mehsullar" class="btn btn-ghost">Məhsullar</a></div>
+            <span class="pill">${L("pill")}</span>
+            <h1>${L("h1a")}<em>${L("h1em")}</em>${L("h1b")}</h1>
+            <p class="lead">${L("lead")}</p>
+            <div class="hero-btns"><a href="#/xidmetler" class="btn">${L("services")}</a><a href="#/mehsullar" class="btn btn-ghost">${L("products")}</a></div>
             <ul class="stats">
-              <li><b>${SVC.length}</b><span>xidmət istiqaməti</span></li>
-              <li><b>${svcCount}+</b><span>xidmət növü</span></li>
-              <li><b>24/7</b><span>sorğu qəbulu</span></li>
+              <li><b>${SVC.length}</b><span>${L("stat1")}</span></li>
+              <li><b>${svcCount}+</b><span>${L("stat2")}</span></li>
+              <li><b>24/7</b><span>${L("stat3")}</span></li>
             </ul>
           </div>
           <div class="hero-card">
-            <div class="hc-head"><b>🔥 Populyar xidmətlər</b><a href="#/xidmetler">Hamısı →</a></div>
+            <div class="hc-head"><b>${L("popular")}</b><a href="#/xidmetler">${L("allArrow")}</a></div>
             <div class="popular">${pop.map((s) => `
               <a class="hc-row" href="#/xidmetler/${s.cat}" data-hl="${esc(s.name)}">
-                <span class="hc-ic">${s.icon}</span><span class="hc-name">${esc(s.name)}</span><span class="hc-go">→</span>
+                <span class="hc-ic">${s.icon}</span><span class="hc-name">${esc(T(s.name))}</span><span class="hc-go">→</span>
               </a>`).join("")}</div>
           </div>
         </div>
       </section>
 
       <section class="block">
-        <div class="block-head"><h2 class="h3">Xidmət istiqamətləri</h2><a href="#/xidmetler">Hamısı →</a></div>
+        <div class="block-head"><h2 class="h3">${L("svcDirs")}</h2><a href="#/xidmetler">${L("allArrow")}</a></div>
         ${svcTiles()}
       </section>
 
       <section class="block">
-        <div class="block-head"><h2 class="h3">Məhsul kateqoriyaları</h2><a href="#/mehsullar">Bütün məhsullar →</a></div>
+        <div class="block-head"><h2 class="h3">${L("prodCats")}</h2><a href="#/mehsullar">${L("allProds")}</a></div>
         ${catCards()}
       </section>
 
       ${GAL.length ? `<section class="block">
-        <div class="block-head"><h2 class="h3">Qalereya</h2><a href="#/qalereya">Hamısına bax →</a></div>
+        <div class="block-head"><h2 class="h3">${L("gallery")}</h2><a href="#/qalereya">${L("seeAll")}</a></div>
         ${galleryGrid(GAL.slice(0, 4))}
       </section>` : ""}
 
       <section class="block">
-        <div class="block-head"><h2 class="h3">Necə işləyirik</h2></div>
+        <div class="block-head"><h2 class="h3">${L("how")}</h2></div>
         ${steps()}
       </section>
       ${ctaBand()}`
@@ -180,20 +190,20 @@
   function viewServices(id) {
     const cat = SVC.find((c) => c.id === id);
     if (!cat) return {
-      title: `Xidmətlər — ${SITE}`,
-      html: crumbs([["Xidmətlər"]]) + pageHead("Xidmətlər", "Bütün xidmət istiqamətləri", "İstiqaməti seçin — hər kateqoriyada konkret xidmətləri görəcəksiniz.") + svcTiles() + ctaBand()
+      title: `${L("services")} — ${L("site")}`,
+      html: crumbs([[L("services")]]) + pageHead(L("services"), L("allSvcTitle"), L("allSvcText")) + svcTiles() + ctaBand()
     };
     const note = SHOW_PRICES ? cat.note : null;
     const others = SVC.filter((c) => c !== cat);
     return {
-      title: `${cat.title} — ${SITE}`,
-      html: crumbs([["Xidmətlər", "#/xidmetler"], [cat.title]]) +
+      title: `${T(cat.title)} — ${L("site")}`,
+      html: crumbs([[L("services"), "#/xidmetler"], [T(cat.title)]]) +
         `<div class="cat-head"><span class="cat-head-ic">${cat.icon}</span><div>
-          <span class="eyebrow">Xidmətlər · ${cat.services.length}</span><h1 class="h2">${esc(cat.title)}</h1></div></div>` +
-        (note ? `<p class="cat-note">ℹ️ ${esc(note)}</p>` : "") +
+          <span class="eyebrow">${L("services")} · ${cat.services.length}</span><h1 class="h2">${esc(T(cat.title))}</h1></div></div>` +
+        (note ? `<p class="cat-note">ℹ️ ${esc(T(note))}</p>` : "") +
         `<div class="svc-grid">${cat.services.map((s) => svcCard(s, cat)).join("")}</div>` +
-        `<section class="block"><div class="block-head"><h2 class="h3">Digər istiqamətlər</h2></div>
-          <div class="chips">${others.map((c) => `<a href="#/xidmetler/${c.id}">${c.icon} ${esc(c.title)}</a>`).join("")}</div></section>` +
+        `<section class="block"><div class="block-head"><h2 class="h3">${L("otherDirs")}</h2></div>
+          <div class="chips">${others.map((c) => `<a href="#/xidmetler/${c.id}">${c.icon} ${esc(T(c.title))}</a>`).join("")}</div></section>` +
         ctaBand()
     };
   }
@@ -202,19 +212,19 @@
     const cat = pcatBySlug[slug];
     const list = cat ? PRODUCTS.filter((p) => p.cat === cat.id) : PRODUCTS;
     return {
-      title: `${cat ? cat.id : "Məhsullar"} — ${SITE}`,
-      html: crumbs(cat ? [["Məhsullar", "#/mehsullar"], [cat.id]] : [["Məhsullar"]]) +
+      title: `${cat ? T(cat.id) : L("products")} — ${L("site")}`,
+      html: crumbs(cat ? [[L("products"), "#/mehsullar"], [T(cat.id)]] : [[L("products")]]) +
         (cat
-          ? `<div class="cat-banner"><img src="${esc(cat.img)}" alt=""><div><span class="eyebrow">Məhsullar · ${list.length}</span><h1 class="h2">${esc(cat.id)}</h1><p>${esc(cat.desc)}</p></div></div>`
-          : pageHead("Mağaza", "Satışda olan məhsullar", "Avadanlıq və lisenziyalar — quraşdırma ilə birlikdə. Qiymətlər model və miqdara görə dəyişdiyi üçün sorğu ilə bildirilir.")) +
+          ? `<div class="cat-banner"><img src="${esc(cat.img)}" alt=""><div><span class="eyebrow">${L("products")} · ${list.length}</span><h1 class="h2">${esc(T(cat.id))}</h1><p>${esc(T(cat.desc))}</p></div></div>`
+          : pageHead(L("shop"), L("shopTitle"), L("shopText"))) +
         `<div class="shop-bar">
           <div class="chips">
-            <a href="#/mehsullar" class="${cat ? "" : "on"}">Hamısı <em>${PRODUCTS.length}</em></a>
-            ${PCAT.map((c) => `<a href="#/mehsullar/${c.slug}" class="${cat === c ? "on" : ""}">${esc(c.id)} <em>${prodCount(c.id)}</em></a>`).join("")}
+            <a href="#/mehsullar" class="${cat ? "" : "on"}">${L("all")} <em>${PRODUCTS.length}</em></a>
+            ${PCAT.map((c) => `<a href="#/mehsullar/${c.slug}" class="${cat === c ? "on" : ""}">${esc(T(c.id))} <em>${prodCount(c.id)}</em></a>`).join("")}
           </div>
-          <div class="view-toggle" id="viewToggle" role="group" aria-label="Görünüş">
-            <button data-v="grid" aria-label="Kart görünüşü" title="Kartlar"><svg viewBox="0 0 20 20" width="18" height="18"><path fill="currentColor" d="M2 2h7v7H2zM11 2h7v7h-7zM2 11h7v7H2zM11 11h7v7h-7z"/></svg></button>
-            <button data-v="list" aria-label="Siyahı görünüşü" title="Siyahı"><svg viewBox="0 0 20 20" width="18" height="18"><path fill="currentColor" d="M2 3h4v4H2zM8 4h10v2H8zM2 8h4v4H2zM8 9h10v2H8zM2 13h4v4H2zM8 14h10v2H8z"/></svg></button>
+          <div class="view-toggle" id="viewToggle" role="group" aria-label="${L("viewAria")}">
+            <button data-v="grid" aria-label="${L("viewGrid")}" title="${L("viewGrid")}"><svg viewBox="0 0 20 20" width="18" height="18"><path fill="currentColor" d="M2 2h7v7H2zM11 2h7v7h-7zM2 11h7v7H2zM11 11h7v7h-7z"/></svg></button>
+            <button data-v="list" aria-label="${L("viewList")}" title="${L("viewList")}"><svg viewBox="0 0 20 20" width="18" height="18"><path fill="currentColor" d="M2 3h4v4H2zM8 4h10v2H8zM2 8h4v4H2zM8 9h10v2H8zM2 13h4v4H2zM8 14h10v2H8z"/></svg></button>
           </div>
         </div>
         <div class="prod-grid" id="prodGrid">${list.map(prodCard).join("")}</div>` + ctaBand(),
@@ -230,44 +240,44 @@
     const same = PRODUCTS.filter((x) => x.cat === p.cat && x !== p).slice(0, 4);
     const feats = p.features || [];
     return {
-      title: `${p.name} — ${SITE}`,
+      title: `${T(p.name)} — ${L("site")}`,
       side: `/mehsullar/${cat.slug}`,
-      html: crumbs([["Məhsullar", "#/mehsullar"], [p.cat, `#/mehsullar/${cat.slug}`], [p.name]]) + `
+      html: crumbs([[L("products"), "#/mehsullar"], [T(p.cat), `#/mehsullar/${cat.slug}`], [T(p.name)]]) + `
       <article class="pd">
         <div class="pd-media">
-          <img src="${esc(prodImg(p))}" alt="${esc(p.name)}">
+          <img src="${esc(prodImg(p))}" alt="${esc(T(p.name))}">
           ${p.img ? "" : `<span class="pd-ic">${p.icon}</span>`}
         </div>
         <div class="pd-info">
-          <a class="tag" href="#/mehsullar/${cat.slug}">${esc(p.cat)}</a>
-          <h1 class="h2">${esc(p.name)}</h1>
-          <p class="pd-note">${esc(p.note)}</p>
-          ${p.desc ? `<p class="pd-desc">${esc(p.desc)}</p>` : ""}
-          ${feats.length ? `<ul class="pd-feats">${feats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+          <a class="tag" href="#/mehsullar/${cat.slug}">${esc(T(p.cat))}</a>
+          <h1 class="h2">${esc(T(p.name))}</h1>
+          <p class="pd-note">${esc(T(p.note))}</p>
+          ${p.desc ? `<p class="pd-desc">${esc(T(p.desc))}</p>` : ""}
+          ${feats.length ? `<ul class="pd-feats">${feats.map((f) => `<li>${esc(T(f))}</li>`).join("")}</ul>` : ""}
           <div class="pd-price">
-            ${SHOW_PRICES && p.price ? `<b>${p.price} ₼</b>` : `<b>Qiymət sorğu ilə</b><small>Model, say və quraşdırmaya görə dəyişir — yazın, dəqiq qiyməti deyək.</small>`}
+            ${SHOW_PRICES && p.price ? `<b>${p.price} ₼</b>` : `<b>${L("pdPriceT")}</b><small>${L("pdPriceD")}</small>`}
           </div>
           <div class="pd-btns">
-            <a class="btn btn-wa" target="_blank" rel="noopener" href="${askLink(p.name)}">${WA_ICON} Qiyməti öyrən</a>
-            <button class="btn btn-ghost" data-order="${esc(p.name)}">Sifariş formu</button>
-            <button class="btn btn-ghost btn-icon" id="pdShare" aria-label="Linki paylaş" title="Linki paylaş">🔗</button>
+            <a class="btn btn-wa" target="_blank" rel="noopener" href="${askLink(p.name)}">${WA_ICON} ${L("askPrice")}</a>
+            <button class="btn btn-ghost" data-order="${esc(p.name)}">${L("orderForm")}</button>
+            <button class="btn btn-ghost btn-icon" id="pdShare" aria-label="${L("share")}" title="${L("share")}">🔗</button>
           </div>
           <ul class="pd-perks">
-            <li>🚗 Ünvana çatdırılma və quraşdırma</li>
-            <li>🛠️ Quraşdırmadan sonra texniki dəstək</li>
-            ${svc ? `<li>${svc.icon} Əlaqəli xidmətlər: <a href="#/xidmetler/${svc.id}">${esc(svc.title)}</a></li>` : ""}
+            <li>${L("perk1")}</li>
+            <li>${L("perk2")}</li>
+            ${svc ? `<li>${svc.icon} ${L("related")} <a href="#/xidmetler/${svc.id}">${esc(T(svc.title))}</a></li>` : ""}
           </ul>
         </div>
       </article>
-      ${same.length ? `<section class="block"><div class="block-head"><h2 class="h3">Bu kateqoriyadan digər məhsullar</h2><a href="#/mehsullar/${cat.slug}">Hamısı →</a></div>
+      ${same.length ? `<section class="block"><div class="block-head"><h2 class="h3">${L("sameCat")}</h2><a href="#/mehsullar/${cat.slug}">${L("allArrow")}</a></div>
         <div class="prod-grid">${same.map(prodCard).join("")}</div></section>` : ""}
       ${ctaBand()}`,
       after() {
         $("#pdShare").addEventListener("click", async () => {
           const url = location.href;
           try {
-            if (navigator.share) await navigator.share({ title: p.name, url });
-            else { await navigator.clipboard.writeText(url); toast("Link kopyalandı"); }
+            if (navigator.share) await navigator.share({ title: T(p.name), url });
+            else { await navigator.clipboard.writeText(url); toast(L("copied")); }
           } catch (_) {}
         });
       }
@@ -279,53 +289,53 @@
     const cats = [...new Set(GAL.map((g) => g.cat))].map((id) => SVC.find((c) => c.id === id)).filter(Boolean);
     galList = cat ? GAL.filter((g) => g.cat === cat) : GAL;
     return {
-      title: `Qalereya — ${SITE}`,
-      html: crumbs([["Qalereya"]]) + pageHead("Qalereya", "Gördüyümüz işlərdən", "Kamera, giriş-çıxış, şəbəkə və təmir işlərindən nümunələr. Şəklə basın — böyük açılsın.") +
-        `<div class="chips gal-chips"><a href="#/qalereya" class="${cat ? "" : "on"}">Hamısı</a>${cats.map((c) =>
-          `<a href="#/qalereya/${c.id}" class="${cat === c.id ? "on" : ""}">${c.icon} ${esc(c.title)}</a>`).join("")}</div>` +
+      title: `${L("gallery")} — ${L("site")}`,
+      html: crumbs([[L("gallery")]]) + pageHead(L("gallery"), L("galTitle"), L("galText")) +
+        `<div class="chips gal-chips"><a href="#/qalereya" class="${cat ? "" : "on"}">${L("all")}</a>${cats.map((c) =>
+          `<a href="#/qalereya/${c.id}" class="${cat === c.id ? "on" : ""}">${c.icon} ${esc(T(c.title))}</a>`).join("")}</div>` +
         galleryGrid(galList) + ctaBand()
     };
   }
 
   function viewContact() {
     return {
-      title: `Əlaqə və sifariş — ${SITE}`,
-      html: crumbs([["Əlaqə"]]) + `
+      title: `${L("contactSide")} — ${L("site")}`,
+      html: crumbs([[L("contact")]]) + `
       <section class="contact">
         <div>
-          <span class="eyebrow">Əlaqə</span>
-          <h1 class="h2">Sifariş və ya sual?</h1>
-          <p>Formu doldurun — mesaj birbaşa WhatsApp-a hazır gələcək.</p>
+          <span class="eyebrow">${L("contact")}</span>
+          <h1 class="h2">${L("contactTitle")}</h1>
+          <p>${L("contactText")}</p>
           <ul class="contact-list">
-            ${PHONES.map((p) => `<li>📞 <a href="${p.tel}" data-direct>${esc(p.number)}</a>${p.whatsapp ? ` · <a href="${waLink("Salam, Səyyar IT xidmətləri ilə bağlı sualım var.", WA.indexOf(p))}" data-direct target="_blank" rel="noopener">WhatsApp</a>` : ""}</li>`).join("")}
+            ${PHONES.map((p) => `<li>📞 <a href="${p.tel}" data-direct>${esc(p.number)}</a>${p.whatsapp ? ` · <a href="${waLink(L("waHello"), WA.indexOf(p))}" data-direct target="_blank" rel="noopener">WhatsApp</a>` : ""}</li>`).join("")}
             <li>📷 <a href="#" class="js-ig js-ig-text" target="_blank" rel="noopener">Instagram</a></li>
             <li>✉️ <a href="#" class="js-mail"></a></li>
-            <li>🕘 Hər gün 09:00 – 21:00</li>
+            <li>🕘 ${L("hours")}</li>
           </ul>
         </div>
         <form class="form" id="orderForm">
-          <label>Adınız<input name="ad" required placeholder="Məs: Elvin Həsənov"></label>
-          <label>Telefon<input name="tel" type="tel" required placeholder="+994 __ ___ __ __"></label>
-          <label>Xidmət / məhsul
+          <label>${L("fName")}<input name="ad" required placeholder="${esc(L("fNamePh"))}"></label>
+          <label>${L("fTel")}<input name="tel" type="tel" required placeholder="+994 __ ___ __ __"></label>
+          <label>${L("fSvc")}
             <select name="xidmet" id="formService">${SVC.map((c) =>
-              `<optgroup label="${esc(c.title)}">${c.services.map((s) => `<option>${esc(s.name)}</option>`).join("")}</optgroup>`).join("")}
-              <optgroup label="Məhsullar">${PRODUCTS.map((p) => `<option>${esc(p.name)}</option>`).join("")}</optgroup>
+              `<optgroup label="${esc(T(c.title))}">${c.services.map((s) => `<option value="${esc(s.name)}">${esc(T(s.name))}</option>`).join("")}</optgroup>`).join("")}
+              <optgroup label="${esc(L("products"))}">${PRODUCTS.map((p) => `<option value="${esc(p.name)}">${esc(T(p.name))}</option>`).join("")}</optgroup>
             </select>
           </label>
-          <label>Ünvan<input name="unvan" placeholder="Şəhər, rayon"></label>
-          <label class="full">Qeyd<textarea name="qeyd" rows="3" placeholder="Qısa təsvir…"></textarea></label>
-          <button class="btn full" type="submit">WhatsApp ilə göndər</button>
+          <label>${L("fAddr")}<input name="unvan" placeholder="${esc(L("fAddrPh"))}"></label>
+          <label class="full">${L("fNote")}<textarea name="qeyd" rows="3" placeholder="${esc(L("fNotePh"))}"></textarea></label>
+          <button class="btn full" type="submit">${L("fSend")}</button>
         </form>
       </section>
-      <section class="block"><div class="block-head"><h2 class="h3">Necə işləyirik</h2></div>${steps()}</section>`,
+      <section class="block"><div class="block-head"><h2 class="h3">${L("how")}</h2></div>${steps()}</section>`,
       after() {
         const sel = $("#formService");
         if (orderPrefill) { sel.value = orderPrefill; orderPrefill = null; }
         $("#orderForm").addEventListener("submit", (e) => {
           e.preventDefault();
           const f = new FormData(e.target);
-          const msg = `Salam! Sifariş:\nAd: ${f.get("ad")}\nTelefon: ${f.get("tel")}\nXidmət: ${f.get("xidmet")}\nÜnvan: ${f.get("unvan") || "-"}\nQeyd: ${f.get("qeyd") || "-"}`;
-          openPick("wa", msg);
+          const svcName = sel.options[sel.selectedIndex]?.text || f.get("xidmet");
+          openPick("wa", L("orderMsg", f.get("ad"), f.get("tel"), svcName, f.get("unvan") || "-", f.get("qeyd") || "-"));
         });
       }
     };
@@ -335,33 +345,33 @@
     const r = search(q, 200);
     const svcs = r.filter((x) => x.type === "svc"), prods = r.filter((x) => x.type === "prod"), cats = r.filter((x) => x.type === "cat");
     return {
-      title: `"${q}" üzrə axtarış — ${SITE}`,
-      html: crumbs([["Axtarış"]]) + pageHead("Axtarış", `"${q}" üzrə nəticələr`, r.length ? `${r.length} nəticə tapıldı.` : "") +
-        (!r.length ? `<div class="empty-box"><p>Heç nə tapılmadı. Başqa söz yoxlayın və ya bizə birbaşa yazın.</p><a class="btn btn-wa js-wa" target="_blank" rel="noopener" href="#">WhatsApp-a yaz</a></div>` : "") +
-        (cats.length ? `<section class="block"><div class="block-head"><h2 class="h3">Kateqoriyalar</h2></div><div class="chips">${cats.map((x) => `<a href="${x.href}">${x.icon} ${esc(x.title)}</a>`).join("")}</div></section>` : "") +
-        (svcs.length ? `<section class="block"><div class="block-head"><h2 class="h3">Xidmətlər <em class="count">${svcs.length}</em></h2></div><div class="svc-grid">${svcs.map((x) => svcCard(x.item, x.cat)).join("")}</div></section>` : "") +
-        (prods.length ? `<section class="block"><div class="block-head"><h2 class="h3">Məhsullar <em class="count">${prods.length}</em></h2></div><div class="prod-grid">${prods.map((x) => prodCard(x.item)).join("")}</div></section>` : "")
+      title: `${L("searchDoc", q)} — ${L("site")}`,
+      html: crumbs([[L("search")]]) + pageHead(L("search"), L("searchTitle", q), r.length ? L("found", r.length) : "") +
+        (!r.length ? `<div class="empty-box"><p>${L("none")}</p><a class="btn btn-wa js-wa" target="_blank" rel="noopener" href="#">${L("ctaWa")}</a></div>` : "") +
+        (cats.length ? `<section class="block"><div class="block-head"><h2 class="h3">${L("categories")}</h2></div><div class="chips">${cats.map((x) => `<a href="${x.href}">${x.icon} ${esc(x.title)}</a>`).join("")}</div></section>` : "") +
+        (svcs.length ? `<section class="block"><div class="block-head"><h2 class="h3">${L("services")} <em class="count">${svcs.length}</em></h2></div><div class="svc-grid">${svcs.map((x) => svcCard(x.item, x.cat)).join("")}</div></section>` : "") +
+        (prods.length ? `<section class="block"><div class="block-head"><h2 class="h3">${L("products")} <em class="count">${prods.length}</em></h2></div><div class="prod-grid">${prods.map((x) => prodCard(x.item)).join("")}</div></section>` : "")
     };
   }
 
   /* ---------- Sidebar ---------- */
   function buildSide() {
     $("#sideNav").innerHTML = `
-      <a class="side-link" href="#/" data-r="/"><span>🏠</span>Ana səhifə</a>
+      <a class="side-link" href="#/" data-r="/"><span>🏠</span>${L("home")}</a>
       <div class="side-group">
-        <a class="side-title" href="#/xidmetler" data-r="/xidmetler">Xidmətlər <em>${svcCount}</em></a>
-        ${SVC.map((c) => `<a class="side-link" href="#/xidmetler/${c.id}" data-r="/xidmetler/${c.id}"><span>${c.icon}</span>${esc(c.title)}<em>${c.services.length}</em></a>`).join("")}
+        <a class="side-title" href="#/xidmetler" data-r="/xidmetler">${L("services")} <em>${svcCount}</em></a>
+        ${SVC.map((c) => `<a class="side-link" href="#/xidmetler/${c.id}" data-r="/xidmetler/${c.id}"><span>${c.icon}</span>${esc(T(c.title))}<em>${c.services.length}</em></a>`).join("")}
       </div>
       <div class="side-group">
-        <a class="side-title" href="#/mehsullar" data-r="/mehsullar">Məhsullar <em>${PRODUCTS.length}</em></a>
-        ${PCAT.map((c) => `<a class="side-link" href="#/mehsullar/${c.slug}" data-r="/mehsullar/${c.slug}"><span>${c.icon}</span>${esc(c.id)}<em>${prodCount(c.id)}</em></a>`).join("")}
+        <a class="side-title" href="#/mehsullar" data-r="/mehsullar">${L("products")} <em>${PRODUCTS.length}</em></a>
+        ${PCAT.map((c) => `<a class="side-link" href="#/mehsullar/${c.slug}" data-r="/mehsullar/${c.slug}"><span>${c.icon}</span>${esc(T(c.id))}<em>${prodCount(c.id)}</em></a>`).join("")}
       </div>
       <div class="side-group">
-        ${GAL.length ? `<a class="side-link" href="#/qalereya" data-r="/qalereya"><span>🖼️</span>Qalereya</a>` : ""}
-        <a class="side-link" href="#/elaqe" data-r="/elaqe"><span>📞</span>Əlaqə və sifariş</a>
+        ${GAL.length ? `<a class="side-link" href="#/qalereya" data-r="/qalereya"><span>🖼️</span>${L("gallery")}</a>` : ""}
+        <a class="side-link" href="#/elaqe" data-r="/elaqe"><span>📞</span>${L("contactSide")}</a>
       </div>
       <div class="side-card">
-        <b>Qiymət sorğusu</b><small>Qiymətlər sorğu ilə bildirilir — yazın, cavab verək.</small>
+        <b>${L("priceReq")}</b><small>${L("priceReqD")}</small>
         <a class="btn btn-sm btn-wa js-wa" target="_blank" rel="noopener" href="#">WhatsApp</a>
       </div>`;
     wireContacts($("#sideNav"));
@@ -383,10 +393,28 @@
   $("#burger").addEventListener("click", () => setSide(!document.body.classList.contains("side-open")));
   $("#sideBackdrop").addEventListener("click", () => setSide(false));
   $("#sideNav").addEventListener("click", (e) => e.target.closest("a") && setSide(false));
-  buildSide();
+
+  /* ---------- Static texts (index.html: data-i18n / data-i18n-ph / data-i18n-aria) ---------- */
+  function applyStatic() {
+    document.documentElement.lang = LANG;
+    $$("[data-i18n]").forEach((el) => (el.textContent = L(el.dataset.i18n)));
+    $$("[data-i18n-ph]").forEach((el) => (el.placeholder = L(el.dataset.i18nPh)));
+    $$("[data-i18n-aria]").forEach((el) => el.setAttribute("aria-label", L(el.dataset.i18nAria)));
+    $$("#langSw button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === LANG));
+  }
+  $("#langSw").innerHTML = LANGS.map((l) => `<button type="button" data-lang="${l.id}" title="${l.name}" lang="${l.id}">${l.label}</button>`).join("");
+  $("#langSw").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-lang]");
+    if (!b || b.dataset.lang === LANG) return;
+    LANG = b.dataset.lang;
+    try { localStorage.setItem("lang", LANG); } catch (_) {}
+    // ?lang=… URL-də qalıbsa, yenisi ilə əvəz et
+    if (new URLSearchParams(location.search).has("lang")) history.replaceState(null, "", "?lang=" + LANG + location.hash);
+    renderAll(true);
+  });
 
   /* ---------- Router ---------- */
-  function route() {
+  function route(keepScroll) {
     const raw = decodeURIComponent(location.hash.replace(/^#/, "")) || "/";
     const parts = raw.split("/").filter(Boolean);
     let v;
@@ -401,6 +429,7 @@
       default: v = viewHome();
     }
     const view = $("#view");
+    const y = window.scrollY;
     view.innerHTML = v.html;
     document.title = v.title;
     wireContacts(view);
@@ -416,11 +445,11 @@
       target.scrollIntoView({ block: "center" });
       target.classList.add("flash");
     } else {
-      window.scrollTo(0, 0);
+      window.scrollTo(0, keepScroll === true ? y : 0);
     }
-    view.focus({ preventScroll: true });
+    if (keepScroll !== true) view.focus({ preventScroll: true });
   }
-  window.addEventListener("hashchange", route);
+  window.addEventListener("hashchange", () => route());
 
   // Kliklər: "Sifariş et" → əlaqə formu; populyar/axtarış nəticəsi → kartı vurğula; qalereya → lightbox
   document.addEventListener("click", (e) => {
@@ -449,13 +478,19 @@
     setView(saved);
   }
 
-  /* ---------- Search ---------- */
-  const INDEX = [
-    ...SVC.map((c) => ({ type: "cat", title: c.title, icon: c.icon, sub: "Xidmət kateqoriyası", href: `#/xidmetler/${c.id}`, text: c.title })),
-    ...PCAT.map((c) => ({ type: "cat", title: c.id, icon: c.icon, sub: "Məhsul kateqoriyası", href: `#/mehsullar/${c.slug}`, text: c.id + " " + c.desc })),
-    ...SVC.flatMap((c) => c.services.map((s) => ({ type: "svc", title: s.name, icon: c.icon, sub: c.title, href: `#/xidmetler/${c.id}`, item: s, cat: c, text: `${s.name} ${s.desc || ""} ${c.title}` }))),
-    ...PRODUCTS.map((p) => ({ type: "prod", title: p.name, icon: p.icon, sub: `Məhsul · ${p.cat}`, href: `#/mehsul/${p.slug}`, item: p, text: `${p.name} ${p.note} ${p.cat}` }))
-  ].map((x) => ({ ...x, n: norm(x.text), nt: norm(x.title) }));
+  /* ---------- Search (hər üç dildə axtarır, nəticəni seçilmiş dildə göstərir) ---------- */
+  const all3 = (t) => (t ? [t, TR.ru[t], TR.en[t]].filter(Boolean).join(" ") : "");
+  let INDEX = [];
+  function buildIndex() {
+    INDEX = [
+      ...SVC.map((c) => ({ type: "cat", title: T(c.title), icon: c.icon, sub: L("svcCat"), href: `#/xidmetler/${c.id}`, text: all3(c.title) })),
+      ...PCAT.map((c) => ({ type: "cat", title: T(c.id), icon: c.icon, sub: L("prodCat"), href: `#/mehsullar/${c.slug}`, text: all3(c.id) + " " + all3(c.desc) })),
+      ...SVC.flatMap((c) => c.services.map((s) => ({ type: "svc", title: T(s.name), key: s.name, icon: c.icon, sub: T(c.title), href: `#/xidmetler/${c.id}`, item: s, cat: c,
+        text: `${all3(s.name)} ${all3(s.desc)} ${all3(c.title)}` }))),
+      ...PRODUCTS.map((p) => ({ type: "prod", title: T(p.name), icon: p.icon, sub: L("prodSub", T(p.cat)), href: `#/mehsul/${p.slug}`, item: p,
+        text: `${all3(p.name)} ${all3(p.note)} ${all3(p.cat)} ${(p.features || []).map(all3).join(" ")}` }))
+    ].map((x) => ({ ...x, n: norm(x.text), nt: norm(x.title) }));
+  }
 
   function search(q, limit = 8) {
     const words = norm(q).trim().split(/\s+/).filter(Boolean);
@@ -490,10 +525,10 @@
     if (!q.trim()) return closeResults();
     qItems = search(q, 8);
     qBox.innerHTML = (qItems.length ? qItems.map((x, i) => `
-      <a class="q-item${i === qSel ? " sel" : ""}" role="option" href="${x.href}" ${x.type === "svc" ? `data-hl="${esc(x.title)}"` : ""}>
+      <a class="q-item${i === qSel ? " sel" : ""}" role="option" href="${x.href}" ${x.type === "svc" ? `data-hl="${esc(x.key)}"` : ""}>
         <span class="q-ic">${x.icon}</span><span class="q-txt"><b>${hlText(x.title, q)}</b><small>${esc(x.sub)}</small></span>
-      </a>`).join("") : `<div class="q-empty">Nəticə yoxdur</div>`) +
-      `<a class="q-all" href="#/axtar/${encodeURIComponent(q.trim())}">Bütün nəticələrə bax ↵</a>`;
+      </a>`).join("") : `<div class="q-empty">${L("noRes")}</div>`) +
+      `<a class="q-all" href="#/axtar/${encodeURIComponent(q.trim())}">${L("allRes")}</a>`;
     qBox.hidden = false;
   }
   qInput.addEventListener("input", () => { qSel = -1; renderResults(); });
@@ -509,7 +544,7 @@
       const q = qInput.value.trim();
       if (!q) return;
       const target = qSel >= 0 ? qItems[qSel] : null;
-      if (target && target.type === "svc") highlight = target.title;
+      if (target && target.type === "svc") highlight = target.key;
       const href = target ? target.href : "#/axtar/" + encodeURIComponent(q);
       qInput.blur(); closeResults();
       if (location.hash === href) route(); else location.hash = href;
@@ -537,8 +572,8 @@
   }
   function showLb() {
     const g = lbList[lbI];
-    $("#lbImg").src = g.img; $("#lbImg").alt = g.title;
-    $("#lbCap").innerHTML = `<b>${esc(g.title)}</b>${g.desc ? ` — ${esc(g.desc)}` : ""} <span>${lbI + 1} / ${lbList.length}</span>`;
+    $("#lbImg").src = g.img; $("#lbImg").alt = T(g.title);
+    $("#lbCap").innerHTML = `<b>${esc(T(g.title))}</b>${g.desc ? ` — ${esc(T(g.desc))}` : ""} <span>${lbI + 1} / ${lbList.length}</span>`;
   }
   const closeLb = () => { lb.hidden = true; document.body.classList.remove("lb-open"); };
   const stepLb = (d) => { lbI = (lbI + d + lbList.length) % lbList.length; showLb(); };
@@ -559,11 +594,11 @@
       if (mode === "wa") window.open(waLink(msg, 0), "_blank", "noopener"); else location.href = list[0].tel;
       return;
     }
-    $("#pickTitle").textContent = mode === "wa" ? "WhatsApp — hansı nömrəyə yazaq?" : "Hansı nömrəyə zəng edək?";
+    $("#pickTitle").textContent = mode === "wa" ? L("pickWa") : L("pickTel");
     $("#pickList").innerHTML = list.map((p, i) => `
       <a class="pick-item" data-direct href="${mode === "wa" ? waLink(msg, i) : p.tel}" ${mode === "wa" ? 'target="_blank" rel="noopener"' : ""}>
         <i class="fi ${mode === "wa" ? "wa" : "ph"}">${mode === "wa" ? WA_ICON : PHONE_ICON}</i>
-        <span><b>${esc(p.number)}</b><small>${mode === "wa" ? "WhatsApp-da yaz" : "Zəng et"}</small></span>
+        <span><b>${esc(p.number)}</b><small>${mode === "wa" ? L("pickWaSub") : L("call")}</small></span>
       </a>`).join("");
     pick.hidden = false;
     $(".pick-item", pick).focus();
@@ -589,16 +624,17 @@
   }
 
   /* ---------- Floating contact bubble ---------- */
-  $("#fabList").innerHTML =
-    WA.map((p, i) => `<a class="fab-item" data-direct target="_blank" rel="noopener" href="${waLink("Salam, Səyyar IT xidmətləri ilə bağlı sualım var.", i)}">
-      <i class="fi wa">${WA_ICON}</i><span><b>WhatsApp</b><small>${esc(p.number)}</small></span></a>`).join("") +
-    (CONTACT.instagram ? `<a class="fab-item" data-direct target="_blank" rel="noopener" href="https://instagram.com/${esc(CONTACT.instagram)}">
-      <i class="fi ig">${IG_ICON}</i><span><b>Instagram</b><small>@${esc(CONTACT.instagram)}</small></span></a>` : "") +
-    (CONTACT.telegram ? `<a class="fab-item" data-direct target="_blank" rel="noopener" href="https://t.me/${esc(CONTACT.telegram)}">
-      <i class="fi tg">${TG_ICON}</i><span><b>Telegram</b><small>Mesaj göndərin</small></span></a>` : "") +
-    PHONES.map((p) => `<a class="fab-item" data-direct href="${p.tel}">
-      <i class="fi ph">${PHONE_ICON}</i><span><b>Zəng et</b><small>${esc(p.number)}</small></span></a>`).join("");
-
+  function buildFab() {
+    $("#fabList").innerHTML =
+      WA.map((p, i) => `<a class="fab-item" data-direct target="_blank" rel="noopener" href="${waLink(L("waHello"), i)}">
+        <i class="fi wa">${WA_ICON}</i><span><b>WhatsApp</b><small>${esc(p.number)}</small></span></a>`).join("") +
+      (CONTACT.instagram ? `<a class="fab-item" data-direct target="_blank" rel="noopener" href="https://instagram.com/${esc(CONTACT.instagram)}">
+        <i class="fi ig">${IG_ICON}</i><span><b>Instagram</b><small>@${esc(CONTACT.instagram)}</small></span></a>` : "") +
+      (CONTACT.telegram ? `<a class="fab-item" data-direct target="_blank" rel="noopener" href="https://t.me/${esc(CONTACT.telegram)}">
+        <i class="fi tg">${TG_ICON}</i><span><b>Telegram</b><small>${L("tgSub")}</small></span></a>` : "") +
+      PHONES.map((p) => `<a class="fab-item" data-direct href="${p.tel}">
+        <i class="fi ph">${PHONE_ICON}</i><span><b>${L("call")}</b><small>${esc(p.number)}</small></span></a>`).join("");
+  }
   const fab = $("#fab");
   $("#fabBtn").addEventListener("click", () => {
     const open = fab.classList.toggle("open");
@@ -608,5 +644,13 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") fab.classList.remove("open"); });
   setTimeout(() => { if (!fab.classList.contains("open")) fab.classList.add("hint"); }, 6000);
 
-  route();
+  /* ---------- Hamısını çək (ilk açılış və dil dəyişəndə) ---------- */
+  function renderAll(keepScroll) {
+    applyStatic();
+    buildIndex();
+    buildSide();
+    buildFab();
+    route(keepScroll);
+  }
+  renderAll();
 })();
